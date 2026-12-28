@@ -143,4 +143,47 @@ describe("digital clock", () => {
 
     expect(screen.queryByTestId("clock-period")).not.toBeInTheDocument();
   });
+
+  it("should use the color for every part", () => {
+    render(<DigitalClock hour12 color="red" value={new Date(2024, 0, 1, 8)} />);
+    const red = "rgb(255, 0, 0)";
+
+    // 0 and 8 have a right border at the top and the bottom
+    for (const digit of screen.getAllByTestId(/-digit$/)) {
+      expect(digit).toHaveStyle(`border-right-color: ${red}`);
+    }
+    expect(screen.getAllByTestId("clock-separator-dot")[0]).toHaveStyle(
+      `background-color: ${red}`,
+    );
+    expect(screen.getByTestId("clock-period")).toHaveStyle(`color: ${red}`);
+    expect(screen.getByRole("time")).not.toHaveAttribute("color");
+  });
+
+  it("should share the segment settings and let each segment override them", () => {
+    render(
+      <DigitalClock
+        color="red"
+        segment={{ size: 40, color: "blue" }}
+        minuteSegment={{ size: 50 }}
+        secondSegment={{ color: "lime" }}
+        value={new Date(2024, 0, 1, 8, 8, 8)}
+      />,
+    );
+
+    expect(screen.getAllByTestId("clock-hour-digit")[0]).toHaveStyle({
+      width: "40px",
+      borderRightColor: "rgb(0, 0, 255)",
+    });
+    expect(screen.getAllByTestId("clock-minute-digit")[0]).toHaveStyle({
+      width: "50px",
+      borderRightColor: "rgb(0, 0, 255)",
+    });
+    expect(screen.getAllByTestId("clock-second-digit")[0]).toHaveStyle({
+      width: "40px",
+      borderRightColor: "rgb(0, 255, 0)",
+    });
+    expect(screen.getAllByTestId("clock-separator-dot")[0]).toHaveStyle(
+      "background-color: rgb(255, 0, 0)",
+    );
+  });
 });

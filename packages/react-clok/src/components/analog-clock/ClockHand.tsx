@@ -10,6 +10,7 @@ const StyledClockHand = styled.div`
 
 export interface ClockHandProps {
   deg: number;
+  show?: boolean;
   length?: CSSProperties["height"];
   width?: CSSProperties["width"];
   color?: CSSProperties["color"];
@@ -18,7 +19,10 @@ export interface ClockHandProps {
 export default function ClockHand({
   className,
   deg,
+  show = true,
 }: { className?: string } & ClockHandProps) {
+  if (!show) return null;
+
   // The angle changes on every tick, so it is an inline style. In the styled
   // CSS, each new angle would add another rule to the page.
   return (

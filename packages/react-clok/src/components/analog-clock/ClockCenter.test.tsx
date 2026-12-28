@@ -16,4 +16,10 @@ describe("clock center", () => {
     expect(container.firstChild).not.toHaveAttribute("size");
     expect(container.firstChild).not.toHaveAttribute("color");
   });
+
+  it("should be hidden by passing", () => {
+    const { container } = render(<ClockCenter show={false} />);
+
+    expect(container).toBeEmptyDOMElement();
+  });
 });

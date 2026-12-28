@@ -58,4 +58,10 @@ describe("clock hour hand", () => {
     expect(hourHand).toHaveStyle("height: 12px");
     expect(hourHand).toHaveStyle("width: 80px");
   });
+
+  it("should be hidden by passing", () => {
+    const { container } = render(<ClockHourHand deg={1} show={false} />);
+
+    expect(container).toBeEmptyDOMElement();
+  });
 });

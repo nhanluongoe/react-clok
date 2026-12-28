@@ -4,6 +4,7 @@ import { isPercentage, styleOptions, toCssSize } from "../../core/utils";
 
 export interface ClockFrameProps {
   children?: ReactNode;
+  background?: CSSProperties["background"];
   color?: CSSProperties["color"];
   width?: CSSProperties["borderWidth"];
   size?: CSSProperties["width"];
@@ -55,6 +56,8 @@ const StyledClockFrame = styled("div", styleOptions)<ClockFrameProps>`
   ${borderStyle}
   width: ${({ size = DEFAULT_CONFIG.size }) => toCssSize(size)};
   ${heightStyle}
+  ${({ background }) =>
+    background !== undefined && `background: ${background};`}
   box-shadow: ${({ boxShadow = DEFAULT_CONFIG.boxShadow }) => boxShadow};
 `;
 

@@ -1,5 +1,6 @@
 import styled from "@emotion/styled";
 import useTime, { TimeOptions } from "../../core/use-time";
+import { withDefaults } from "../../core/utils";
 import VisuallyHidden from "../../core/VisuallyHidden";
 import Digit, { ClockDigitProps } from "./ClockDigit";
 import Separator, { ClockSeparatorProps } from "./ClockSeparator";
@@ -16,6 +17,10 @@ export interface DigitalClockProps
   /** Show a 12-hour clock with AM or PM. */
   hour12?: boolean;
   frame?: Omit<HTMLAttributes<HTMLDivElement>, "display" | "align-items">;
+  /** The color of every part that doesn't have its own color. */
+  color?: string;
+  /** Shared by the hours, minutes and seconds, which can override it. */
+  segment?: Omit<ClockDigitProps, "number">;
   hourSegment?: Omit<ClockDigitProps, "number" | "show">;
   minuteSegment?: Omit<ClockDigitProps, "number" | "show">;
   secondSegment?: Omit<ClockDigitProps, "number"> & { show?: boolean };
@@ -45,7 +50,9 @@ const DigitalClock = forwardRef<HTMLTimeElement, DigitalClockProps>(
       timeZone,
       value,
       hour12 = false,
+      color,
       frame,
+      segment,
       hourSegment,
       minuteSegment,
       secondSegment,
@@ -57,6 +64,12 @@ const DigitalClock = forwardRef<HTMLTimeElement, DigitalClockProps>(
   ) {
     const time = useTime({ timeZone, value });
     const showSecond = secondSegment?.show ?? true;
+
+    const segmentProps = withDefaults(segment, { color });
+    const hourProps = withDefaults(hourSegment, segmentProps);
+    const minuteProps = withDefaults(minuteSegment, segmentProps);
+    const secondProps = withDefaults(secondSegment, segmentProps);
+    const separatorProps = withDefaults(separator, { color });
 
     const hourDigits = toDigits(hour12 ? toHour12(time?.hour) : time?.hour);
     const minuteDigits = toDigits(time?.minute);
@@ -76,17 +89,17 @@ const DigitalClock = forwardRef<HTMLTimeElement, DigitalClockProps>(
 
       return (
         <>
-          <Separator {...separator} />
+          <Separator {...separatorProps} />
 
           <Digit
             data-testid="clock-second-digit"
             number={secondDigits[0]}
-            {...secondSegment}
+            {...secondProps}
           />
           <Digit
             data-testid="clock-second-digit"
             number={secondDigits[1]}
-            {...secondSegment}
+            {...secondProps}
           />
         </>
       );
@@ -103,30 +116,32 @@ const DigitalClock = forwardRef<HTMLTimeElement, DigitalClockProps>(
           <Digit
             data-testid="clock-hour-digit"
             number={hourDigits[0]}
-            {...hourSegment}
+            {...hourProps}
           />
           <Digit
             data-testid="clock-hour-digit"
             number={hourDigits[1]}
-            {...hourSegment}
+            {...hourProps}
           />
 
-          <Separator {...separator} />
+          <Separator {...separatorProps} />
 
           <Digit
             data-testid="clock-minute-digit"
             number={minuteDigits[0]}
-            {...minuteSegment}
+            {...minuteProps}
           />
           <Digit
             data-testid="clock-minute-digit"
             number={minuteDigits[1]}
-            {...minuteSegment}
+            {...minuteProps}
           />
 
           {renderSecondSegment()}
 
-          {hour12 && <Period {...period} hour={time?.hour} />}
+          {hour12 && (
+            <Period {...withDefaults(period, { color })} hour={time?.hour} />
+          )}
         </ClockFrame>
       </Time>
     );
