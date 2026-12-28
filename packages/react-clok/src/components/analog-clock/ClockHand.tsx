@@ -17,6 +17,14 @@ export interface ClockHandProps {
 
 export default function ClockHand({
   className,
+  deg,
 }: { className?: string } & ClockHandProps) {
-  return <StyledClockHand className={className} />;
+  // The angle changes on every tick, so it is an inline style. In the styled
+  // CSS, each new angle would add another rule to the page.
+  return (
+    <StyledClockHand
+      className={className}
+      style={{ transform: `rotate(${deg - 90}deg) translateY(-50%)` }}
+    />
+  );
 }

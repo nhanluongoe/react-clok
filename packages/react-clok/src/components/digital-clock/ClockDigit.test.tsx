@@ -8,8 +8,8 @@ describe("digital clock digit", () => {
     const digitTop = screen.getByTestId("clock-digit-top");
     const digitBottom = screen.getByTestId("clock-digit-bottom");
 
-    expect(digitTop).toHaveStyle("border-right-color: rgb(0, 0, 0)");
-    expect(digitBottom).toHaveStyle("border-right-color: rgb(0, 0, 0)");
+    expect(digitTop).toHaveStyle("border-right-color: rgb(49, 54, 56)");
+    expect(digitBottom).toHaveStyle("border-right-color: rgb(49, 54, 56)");
   });
 
   it("should have color red by passing", () => {
@@ -21,13 +21,13 @@ describe("digital clock digit", () => {
     expect(digitBottom).toHaveStyle("border-right-color: rgb(255, 0, 0)");
   });
 
-  it("should have a width of 16px by default", () => {
+  it("should have a width of 5px by default", () => {
     render(<ClockDigit number={1} />);
     const digitTop = screen.getByTestId("clock-digit-top");
     const digitBottom = screen.getByTestId("clock-digit-bottom");
 
-    expect(digitTop).toHaveStyle("border-right-width: 16px");
-    expect(digitBottom).toHaveStyle("border-right-width: 16px");
+    expect(digitTop).toHaveStyle("border-right-width: 5px");
+    expect(digitBottom).toHaveStyle("border-right-width: 5px");
   });
 
   it("should have a width of 20px by passing", () => {
@@ -39,13 +39,13 @@ describe("digital clock digit", () => {
     expect(digitBottom).toHaveStyle("border-right-width: 20px");
   });
 
-  it("should have a size of 100px by default", () => {
+  it("should have a size of 70px by default", () => {
     render(<ClockDigit number={1} />);
     const digitTop = screen.getByTestId("clock-digit-top");
     const digitBottom = screen.getByTestId("clock-digit-bottom");
 
-    expect(digitTop).toHaveStyle("height: 100px");
-    expect(digitBottom).toHaveStyle("height: 100px");
+    expect(digitTop).toHaveStyle("height: 70px");
+    expect(digitBottom).toHaveStyle("height: 70px");
   });
 
   it("should have a size of 200px by passing", () => {
@@ -57,13 +57,13 @@ describe("digital clock digit", () => {
     expect(digitBottom).toHaveStyle("height: 200px");
   });
 
-  it("should have a gap of 16px by default", () => {
+  it("should have a gap of 10px by default", () => {
     render(<ClockDigit number={1} />);
     const digitTop = screen.getByTestId("clock-digit-top");
     const digitBottom = screen.getByTestId("clock-digit-bottom");
 
-    expect(digitTop).toHaveStyle("margin: 0 16px");
-    expect(digitBottom).toHaveStyle("margin: 0 16px");
+    expect(digitTop).toHaveStyle("margin: 0 10px");
+    expect(digitBottom).toHaveStyle("margin: 0 10px");
   });
 
   it("should have a gap of 20px by passing", () => {
@@ -73,5 +73,15 @@ describe("digital clock digit", () => {
 
     expect(digitTop).toHaveStyle("margin: 0 20px");
     expect(digitBottom).toHaveStyle("margin: 0 20px");
+  });
+
+  it("should not render styling props as attributes", () => {
+    render(<ClockDigit number={1} size={50} width={4} gap={2} color="red" />);
+    const digitTop = screen.getByTestId("clock-digit-top");
+
+    expect(digitTop.getAttributeNames().sort()).toEqual([
+      "class",
+      "data-testid",
+    ]);
   });
 });

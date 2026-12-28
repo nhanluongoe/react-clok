@@ -1,35 +1,64 @@
 import { act, render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import Clock from "./Clock";
 
 describe("clock", () => {
-  it("should render properly", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2024, 0, 1, 3, 30, 15));
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("should show the current time as soon as it is mounted", () => {
     render(<Clock />);
     const time = screen.getByRole("time");
-    expect(time).toBeInTheDocument();
+
+    expect(time).toHaveAttribute("datetime", new Date().toISOString());
   });
 
-  it("should have datetime attribute properly", async () => {
-    act(() => {
-      render(<Clock />);
-    });
-
+  it("should update the time every second", () => {
+    render(<Clock />);
     const time = screen.getByRole("time");
 
-    expect(time?.getAttribute("datetime")).toBe("");
-
-    // Wait for the clock to update the state
-    await act(async () => {
-      await sleep(1000);
+    act(() => {
+      vi.advanceTimersByTime(1000);
     });
 
-    expect(time?.getAttribute("datetime")).not.toBe("");
+    expect(time).toHaveAttribute(
+      "datetime",
+      new Date(2024, 0, 1, 3, 30, 16).toISOString(),
+    );
   });
 
-  /**
-    Utils
-  */
-  function sleep(period: number) {
-    return new Promise((resolve) => setTimeout(resolve, period));
-  }
+  it("should rotate the hands without adding new styles", () => {
+    const { container } = render(<Clock />);
+    const secondHand =
+      container.querySelectorAll<HTMLElement>("time > div > div")[2]!;
+    const styleCount = document.querySelectorAll("style").length;
+
+    // 15 seconds is 90deg, and the hand is drawn from the 3 o'clock position
+    expect(secondHand.style.transform).toBe("rotate(0deg) translateY(-50%)");
+
+    act(() => {
+      vi.advanceTimersByTime(5000);
+    });
+
+    expect(secondHand.style.transform).toBe("rotate(30deg) translateY(-50%)");
+    expect(document.querySelectorAll("style")).toHaveLength(styleCount);
+  });
+
+  it("should use the locale for the numbers", () => {
+    render(<Clock locale="ar-EG" />);
+
+    expect(screen.getByText("١٢")).toBeInTheDocument();
+  });
+
+  it("should use the locale of the mark for the numbers", () => {
+    render(<Clock locale="en-US" mark={{ locale: "ar-EG" }} />);
+
+    expect(screen.getByText("١٢")).toBeInTheDocument();
+  });
 });

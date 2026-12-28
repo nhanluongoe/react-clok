@@ -28,7 +28,7 @@ describe("Clock frame", () => {
 
   it("should have a specific box shadow by passing that value", () => {
     const { container } = render(
-      <ClockFrame boxShadow="5 5 10px rgba(0, 0, 0, 0.5)" />
+      <ClockFrame boxShadow="5 5 10px rgba(0, 0, 0, 0.5)" />,
     );
     const frame = container.firstChild;
 
@@ -54,5 +54,22 @@ describe("Clock frame", () => {
     const frame = container.firstChild;
 
     expect(frame).toHaveStyle("border-color: #313638");
+  });
+
+  it("should treat numeric sizes as pixels", () => {
+    const { container } = render(<ClockFrame size={250} width={4} />);
+    const frame = container.firstChild;
+
+    expect(frame).toHaveStyle("width: 250px");
+    expect(frame).toHaveStyle("height: 250px");
+    expect(frame).toHaveStyle("border-width: 4px");
+  });
+
+  it("should not render styling props as attributes", () => {
+    const { container } = render(
+      <ClockFrame size="250px" width="4px" color="red" boxShadow="none" />,
+    );
+
+    expect(container.firstElementChild!.getAttributeNames()).toEqual(["class"]);
   });
 });

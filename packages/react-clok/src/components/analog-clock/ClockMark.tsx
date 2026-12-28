@@ -1,7 +1,7 @@
 import styled from "@emotion/styled";
 import { DEGREE_PER_SECOND } from "../../core/constants";
 import { CSSProperties, Fragment } from "react";
-import { convertToRadians } from "../../core/utils";
+import { convertToRadians, styleOptions, toCssSize } from "../../core/utils";
 
 interface BaseMarkProps {
   show?: boolean;
@@ -45,7 +45,7 @@ const DEFAULT_CONFIG = {
   },
 };
 
-const StyledClockMark = styled.div`
+const StyledClockMark = styled("div", styleOptions)`
   position: absolute;
   top: 50%;
   left: 50%;
@@ -57,7 +57,7 @@ const StyledClockPrimaryMark = styled(StyledClockMark)<
   ClockMarkProps["primaryMark"] & { deg: number }
 >`
   background: ${({ color = DEFAULT_CONFIG.primaryMark.color }) => color};
-  width: ${({ width = DEFAULT_CONFIG.primaryMark.width }) => width};
+  width: ${({ width = DEFAULT_CONFIG.primaryMark.width }) => toCssSize(width)};
   transform: ${(props) => `rotate(${props.deg - 90}deg) translate(-50%, 690%)`};
   height: 6%;
 `;
@@ -66,18 +66,22 @@ const StyledClockSecondaryMark = styled(StyledClockMark)<
   ClockMarkProps["secondaryMark"] & { deg: number }
 >`
   background: ${({ color = DEFAULT_CONFIG.secondaryMark.color }) => color};
-  width: ${({ width = DEFAULT_CONFIG.secondaryMark.width }) => width};
+  width: ${({ width = DEFAULT_CONFIG.secondaryMark.width }) =>
+    toCssSize(width)};
   transform: ${(props) =>
     `rotate(${props.deg - 90}deg) translate(-50%, 1470%)`};
   height: 3%;
 `;
 
-const StyledNumber = styled.span<ClockMarkProps["number"] & { deg: number }>`
+const StyledNumber = styled("span", styleOptions)<
+  ClockMarkProps["number"] & { deg: number }
+>`
   position: absolute;
   left: ${({ deg }) =>
     `${50 + 37 * Math.cos(convertToRadians(90 - deg))}%`}; // Not sure why using Math.sin causes hydration error
   top: ${({ deg }) => `${50 - 37 * Math.cos(convertToRadians(deg))}%`};
-  font-size: ${({ fontSize = DEFAULT_CONFIG.number.fontSize }) => fontSize};
+  font-size: ${({ fontSize = DEFAULT_CONFIG.number.fontSize }) =>
+    toCssSize(fontSize)};
   font-weight: ${({ fontWeight = DEFAULT_CONFIG.number.fontWeight }) =>
     fontWeight};
   font-family: ${({ fontFamily = DEFAULT_CONFIG.number.fontFamily }) =>
@@ -117,7 +121,7 @@ export default function ClockMark(props: ClockMarkProps) {
       );
     }
 
-    if (secondaryMark.show) {
+    if (secondaryMark.show ?? DEFAULT_CONFIG.secondaryMark.show) {
       return (
         <StyledClockSecondaryMark
           key={val}

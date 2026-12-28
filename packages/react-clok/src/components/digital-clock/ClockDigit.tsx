@@ -1,6 +1,7 @@
 import styled from "@emotion/styled";
 import { css } from "@emotion/react";
 import { CSSProperties } from "react";
+import { styleOptions } from "../../core/utils";
 
 const DEFAULT_CONFIG = {
   width: 5,
@@ -9,7 +10,7 @@ const DEFAULT_CONFIG = {
   gap: 10,
 };
 
-const DigitBase = styled.div<ClockDigitProps>`
+const DigitBase = styled("div", styleOptions)<ClockDigitProps>`
   border: solid transparent;
   width: ${({ size = DEFAULT_CONFIG.size }) => size}px;
   height: ${({ size = DEFAULT_CONFIG.size }) => size}px;

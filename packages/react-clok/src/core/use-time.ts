@@ -23,7 +23,7 @@ export default function useTime() {
   });
 
   useEffect(() => {
-    const interval = setInterval(() => {
+    const updateTime = () => {
       const now = new Date();
       setTime({
         hour: now.getHours(),
@@ -31,7 +31,10 @@ export default function useTime() {
         second: now.getSeconds(),
         iso: now.toISOString(),
       });
-    }, 1000);
+    };
+
+    updateTime();
+    const interval = setInterval(updateTime, 1000);
 
     return () => clearInterval(interval);
   }, []);
