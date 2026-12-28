@@ -75,6 +75,17 @@ describe("digital clock digit", () => {
     expect(digitBottom).toHaveStyle("margin: 0 20px");
   });
 
+  it("should include the border in its size", () => {
+    render(<ClockDigit number={1} />);
+
+    expect(screen.getByTestId("clock-digit-top")).toHaveStyle(
+      "box-sizing: border-box",
+    );
+    expect(screen.getByTestId("clock-digit-bottom")).toHaveStyle(
+      "box-sizing: border-box",
+    );
+  });
+
   it("should not render styling props as attributes", () => {
     render(<ClockDigit number={1} size={50} width={4} gap={2} color="red" />);
     const digitTop = screen.getByTestId("clock-digit-top");

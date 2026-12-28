@@ -7,31 +7,15 @@ import {
   FULL_SECOND,
 } from "./constants";
 
-type HMS = {
-  hour: number;
-  minute: number;
-  second: number;
-  iso: string;
-};
-
+/**
+ * The current time, updated every second. It is null on the server and during
+ * hydration, because the server can't know the time in the user's browser.
+ */
 export default function useTime() {
-  const [time, setTime] = useState<HMS>({
-    hour: 0,
-    minute: 0,
-    second: 0,
-    iso: "",
-  });
+  const [now, setNow] = useState<Date | null>(null);
 
   useEffect(() => {
-    const updateTime = () => {
-      const now = new Date();
-      setTime({
-        hour: now.getHours(),
-        minute: now.getMinutes(),
-        second: now.getSeconds(),
-        iso: now.toISOString(),
-      });
-    };
+    const updateTime = () => setNow(new Date());
 
     updateTime();
     const interval = setInterval(updateTime, 1000);
@@ -39,14 +23,17 @@ export default function useTime() {
     return () => clearInterval(interval);
   }, []);
 
-  const { hour, minute, second } = time;
+  if (!now) return null;
 
-  const secondDeg = time.second * DEGREE_PER_SECOND;
+  const hour = now.getHours();
+  const minute = now.getMinutes();
+  const second = now.getSeconds();
+
+  const secondDeg = second * DEGREE_PER_SECOND;
   const minuteDeg =
-    time.minute * DEGREE_PER_MINUTE +
-    (time.second / FULL_SECOND) * DEGREE_PER_MINUTE;
+    minute * DEGREE_PER_MINUTE + (second / FULL_SECOND) * DEGREE_PER_MINUTE;
   const hourDeg =
-    time.hour * DEGREE_PER_HOUR + (time.minute / FULL_MINUTE) * DEGREE_PER_HOUR;
+    hour * DEGREE_PER_HOUR + (minute / FULL_MINUTE) * DEGREE_PER_HOUR;
 
-  return { hour, minute, second, secondDeg, minuteDeg, hourDeg, iso: time.iso };
+  return { now, hour, minute, second, secondDeg, minuteDeg, hourDeg };
 }

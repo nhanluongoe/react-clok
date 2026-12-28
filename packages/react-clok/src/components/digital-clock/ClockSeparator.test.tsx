@@ -10,6 +10,12 @@ describe("digital clock separators", () => {
     expect(separators).toHaveLength(2);
   });
 
+  it("should be hidden by passing", () => {
+    const { container } = render(<ClockSeparator show={false} />);
+
+    expect(container).toBeEmptyDOMElement();
+  });
+
   it("should have color black by default", () => {
     render(<ClockSeparator />);
     const separators = screen.queryAllByTestId("clock-separator-dot");

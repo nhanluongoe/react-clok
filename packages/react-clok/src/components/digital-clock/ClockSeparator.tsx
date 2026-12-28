@@ -9,6 +9,7 @@ const DEFAULT_CONFIG = {
 };
 
 export interface ClockSeparatorProps {
+  show?: boolean;
   size?: number;
   gap?: number;
   color?: CSSProperties["color"];
@@ -29,7 +30,10 @@ const ClockSeparatorDot = styled("div", styleOptions)<ClockSeparatorProps>`
 `;
 
 export default function ClockSeparator(props: ClockSeparatorProps) {
-  const { size, gap, color } = props;
+  const { show = true, size, gap, color } = props;
+
+  if (!show) return null;
+
   return (
     <StyledClockSeparator gap={gap}>
       <ClockSeparatorDot

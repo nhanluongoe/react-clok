@@ -17,11 +17,35 @@ const DEFAULT_CONFIG = {
   boxShadow: "0 0 15px rgba(0, 0, 0, 0.3)",
 };
 
+// The default border is 6px on the default 300px clock
+const BORDER_RATIO = 0.02;
+
+/**
+ * Without a width, the border scales with the clock. A size that can't be used
+ * in this calc, such as a percentage, falls back to the default width.
+ */
+function borderStyle({
+  width,
+  color = DEFAULT_CONFIG.color,
+  size = DEFAULT_CONFIG.size,
+}: ClockFrameProps) {
+  if (width !== undefined) {
+    return `border: ${toCssSize(width)} solid ${color};`;
+  }
+
+  return `
+    border: ${DEFAULT_CONFIG.width} solid ${color};
+    border-width: calc(${toCssSize(size)} * ${BORDER_RATIO});
+  `;
+}
+
+// The frame is a container so that the numbers can scale with its size
 const StyledClockFrame = styled("div", styleOptions)<ClockFrameProps>`
   position: relative;
+  box-sizing: border-box;
+  container-type: inline-size;
   border-radius: 9999px;
-  border: ${({ width = DEFAULT_CONFIG.width, color = DEFAULT_CONFIG.color }) =>
-    `${toCssSize(width)} solid ${color}`};
+  ${borderStyle}
   width: ${({ size = DEFAULT_CONFIG.size }) => toCssSize(size)};
   height: ${({ size = DEFAULT_CONFIG.size }) => toCssSize(size)};
   box-shadow: ${({ boxShadow = DEFAULT_CONFIG.boxShadow }) => boxShadow};

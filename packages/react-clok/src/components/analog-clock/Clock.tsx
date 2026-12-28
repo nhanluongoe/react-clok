@@ -1,5 +1,6 @@
 import styled from "@emotion/styled";
 import useTime from "../../core/use-time";
+import VisuallyHidden from "../../core/VisuallyHidden";
 import ClockCenter, { ClockCenterProps } from "./ClockCenter";
 import ClockFrame, { ClockFrameProps } from "./ClockFrame";
 import { ClockHandProps } from "./ClockHand";
@@ -26,16 +27,27 @@ const Time = styled.time`
 `;
 
 export default function Clock(props: ClockProps) {
-  const { hourDeg, minuteDeg, secondDeg, iso } = useTime();
+  const time = useTime();
   const { frame, hourHand, minuteHand, secondHand, center, mark, locale } =
     props;
+  const clockLocale = mark?.locale ?? locale;
+
   return (
-    <Time dateTime={iso}>
-      <ClockFrame {...frame}>
-        <ClockHourHand deg={hourDeg} {...hourHand} />
-        <ClockMinuteHand deg={minuteDeg} {...minuteHand} />
-        <ClockSecondHand deg={secondDeg} {...secondHand} />
-        <ClockMark {...mark} locale={mark?.locale ?? locale} />
+    <Time dateTime={time?.now.toISOString()}>
+      {time && (
+        <VisuallyHidden>
+          {time.now.toLocaleTimeString(clockLocale ?? "en-US")}
+        </VisuallyHidden>
+      )}
+      <ClockFrame {...frame} aria-hidden>
+        {time && (
+          <>
+            <ClockHourHand deg={time.hourDeg} {...hourHand} />
+            <ClockMinuteHand deg={time.minuteDeg} {...minuteHand} />
+            <ClockSecondHand deg={time.secondDeg} {...secondHand} />
+          </>
+        )}
+        <ClockMark {...mark} locale={clockLocale} />
         <ClockCenter {...center} />
       </ClockFrame>
     </Time>

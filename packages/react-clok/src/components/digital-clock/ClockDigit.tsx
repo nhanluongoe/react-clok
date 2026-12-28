@@ -11,6 +11,7 @@ const DEFAULT_CONFIG = {
 };
 
 const DigitBase = styled("div", styleOptions)<ClockDigitProps>`
+  box-sizing: border-box;
   border: solid transparent;
   width: ${({ size = DEFAULT_CONFIG.size }) => size}px;
   height: ${({ size = DEFAULT_CONFIG.size }) => size}px;
@@ -29,7 +30,8 @@ const DigitBottom = styled(DigitBase)<ClockDigitProps>`
 `;
 
 export interface ClockDigitProps {
-  number: number;
+  /** Without a number, the digit is blank but still takes up its space. */
+  number?: number;
   width?: number;
   color?: CSSProperties["color"];
   size?: number;
@@ -47,7 +49,7 @@ export default function ClockDigit(props: ClockDigitProps) {
 }
 
 function topFragmentStyle(props: {
-  number: number;
+  number?: number;
   color?: CSSProperties["color"];
 }) {
   const { number, color = DEFAULT_CONFIG.color } = props;
@@ -132,7 +134,7 @@ function topFragmentStyle(props: {
 }
 
 function bottomFragmentStyle(props: {
-  number: number;
+  number?: number;
   color?: CSSProperties["color"];
 }) {
   const { number, color = DEFAULT_CONFIG.color } = props;
