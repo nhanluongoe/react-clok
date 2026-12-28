@@ -61,6 +61,8 @@
 
   .swatch {
     @apply size-5 shrink-0 cursor-pointer appearance-none overflow-hidden rounded-full border-0 bg-transparent p-0;
+    /* Keeps a color visible when it matches the page */
+    box-shadow: 0 0 0 1px theme("colors.ink / 30%");
   }
 
   .swatch::-webkit-color-swatch-wrapper {
