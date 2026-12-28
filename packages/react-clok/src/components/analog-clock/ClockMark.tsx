@@ -73,6 +73,22 @@ const StyledClockSecondaryMark = styled(StyledClockMark)<
   height: 3%;
 `;
 
+/**
+ * Without a font size, the numbers scale with the clock: 5.5556% of the space
+ * inside the frame is 16px on the default clock. They stop shrinking at 8px.
+ * Browsers without container units use the fixed default.
+ */
+function fontSizeStyle({ fontSize }: NumberProps) {
+  if (fontSize !== undefined) {
+    return `font-size: ${toCssSize(fontSize)};`;
+  }
+
+  return `
+    font-size: ${DEFAULT_CONFIG.number.fontSize};
+    font-size: max(8px, 5.5556cqw);
+  `;
+}
+
 const StyledNumber = styled("span", styleOptions)<
   ClockMarkProps["number"] & { deg: number }
 >`
@@ -80,8 +96,7 @@ const StyledNumber = styled("span", styleOptions)<
   left: ${({ deg }) =>
     `${50 + 37 * Math.cos(convertToRadians(90 - deg))}%`}; // Not sure why using Math.sin causes hydration error
   top: ${({ deg }) => `${50 - 37 * Math.cos(convertToRadians(deg))}%`};
-  font-size: ${({ fontSize = DEFAULT_CONFIG.number.fontSize }) =>
-    toCssSize(fontSize)};
+  ${fontSizeStyle}
   font-weight: ${({ fontWeight = DEFAULT_CONFIG.number.fontWeight }) =>
     fontWeight};
   font-family: ${({ fontFamily = DEFAULT_CONFIG.number.fontFamily }) =>
@@ -94,9 +109,9 @@ const MARKS = Array.from({ length: 60 }, (_, index) => index);
 
 export default function ClockMark(props: ClockMarkProps) {
   const {
-    number = DEFAULT_CONFIG.number,
-    primaryMark = DEFAULT_CONFIG.primaryMark,
-    secondaryMark = DEFAULT_CONFIG.secondaryMark,
+    number = {},
+    primaryMark = {},
+    secondaryMark = {},
     locale = DEFAULT_CONFIG.number.locale,
   } = props;
 

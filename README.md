@@ -57,13 +57,13 @@ const App = () => (
 {
   size:'300px'   
   color: "#313638"   
-  width: '6px'
+  width: 2% of the size, 6px at 300px
   boxShadow: '0 0 15px rgba(0, 0, 0, 0.3)' 
 }
         </pre
         >
       </td>
-      <td>Configuration for the clock frame</td>
+      <td>Configuration for the clock frame. The size includes the border</td>
     </tr>
     <tr>
       <td>hourHand</td>
@@ -196,7 +196,7 @@ const App = () => (
     show: true
   }
   number: {
-    fontSize: '1rem'
+    fontSize: scales with the clock, 16px at 300px, at least 8px
     fontFamily: 'inherit';
     fontWeight: 'bold'
     color: '#313638'
@@ -278,6 +278,7 @@ const App = () => (
       <td>
         <pre>
 {
+  show: boolean
   size: number
   color: CSSProperties['color']
   width: number
@@ -288,6 +289,7 @@ const App = () => (
       <td>
         <pre>
 {
+  show: true
   size: 70 
   color: '#313638'
   width: 5 

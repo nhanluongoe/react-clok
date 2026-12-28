@@ -1,4 +1,5 @@
 import { act, render, screen } from "@testing-library/react";
+import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import Clock from "./Clock";
 
@@ -58,6 +59,28 @@ describe("clock", () => {
     expect(hour).toHaveStyle({ width: "24%", height: "5px" });
     expect(minute).toHaveStyle({ width: "35%", height: "5px" });
     expect(second).toHaveStyle({ width: "39%", height: "2px" });
+  });
+
+  it("should give screen readers the time as text", () => {
+    render(<Clock />);
+
+    // Newer versions of ICU put a narrow no-break space before AM
+    expect(screen.getByText(/^3:30:15\sAM$/)).toBeInTheDocument();
+    expect(screen.getByText("12").closest("[aria-hidden]")).toHaveAttribute(
+      "aria-hidden",
+      "true",
+    );
+  });
+
+  it("should not show a wrong time before it is mounted", () => {
+    const html = document.createElement("div");
+    html.innerHTML = renderToString(<Clock />);
+
+    expect(html.querySelector("time")).not.toHaveAttribute("datetime");
+    expect(html.innerHTML).not.toContain("rotate(-90deg) translateY(-50%)");
+    expect(
+      html.querySelectorAll("[data-testid=clock-primary-mark]"),
+    ).toHaveLength(12);
   });
 
   it("should use the locale for the numbers", () => {

@@ -65,6 +65,21 @@ describe("Clock frame", () => {
     expect(frame).toHaveStyle("border-width: 4px");
   });
 
+  it("should include the border in its size", () => {
+    const { container } = render(<ClockFrame />);
+
+    expect(container.firstChild).toHaveStyle("box-sizing: border-box");
+  });
+
+  it("should scale the default border with the size", () => {
+    const { container } = render(<ClockFrame size={100} />);
+    const { className } = container.firstElementChild!;
+    const css = document.head.textContent!;
+    const rule = css.slice(css.indexOf(`.${className}{`)).split("}")[0];
+
+    expect(rule).toContain("border-width:calc(100px * 0.02);");
+  });
+
   it("should not render styling props as attributes", () => {
     const { container } = render(
       <ClockFrame size="250px" width="4px" color="red" boxShadow="none" />,

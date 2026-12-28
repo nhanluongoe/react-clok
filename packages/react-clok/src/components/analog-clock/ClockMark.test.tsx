@@ -110,10 +110,15 @@ describe("clock mark", () => {
     expect(marks[0]).toHaveStyle("width: 2px");
   });
 
-  it("should have number with 1rem font size by default", () => {
+  it("should scale the numbers with the clock by default", () => {
     const { container } = render(<ClockMark />);
 
-    expect(container.querySelector("span")).toHaveStyle("font-size: 1rem");
+    // jsdom doesn't resolve container units, so check the CSS itself
+    const { className } = container.querySelector("span")!;
+    const css = document.head.textContent!;
+    const rule = css.slice(css.indexOf(`.${className}{`)).split("}")[0];
+
+    expect(rule).toContain("font-size:1rem;font-size:max(8px, 5.5556cqw);");
   });
 
   it("should keep secondary mark shown when only its color is passed", () => {
