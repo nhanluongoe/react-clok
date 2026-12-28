@@ -1,5 +1,11 @@
 # react-clok
 
+## 1.2.0
+
+### Minor Changes
+
+- 8748470: Refine the default look of the analog clock with slimmer hands and marks, shorter hands and smaller numbers
+
 ## 1.1.0
 
 ### Minor Changes
