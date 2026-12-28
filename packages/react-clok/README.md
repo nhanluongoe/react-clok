@@ -23,10 +23,33 @@ const App = () => (
 );
 ```
 
+### World clock
+
+```tsx
+<AnalogClock timeZone="Asia/Tokyo" />
+<DigitalClock timeZone="America/New_York" hour12 />
+```
+
+### Fixed time
+
+```tsx
+<AnalogClock value={new Date(2024, 0, 1, 10, 8, 30)} />
+```
+
+### Responsive size
+
+```tsx
+<div style={{ width: "50vw" }}>
+  <AnalogClock frame={{ size: "100%" }} />
+</div>
+```
+
 ## Props
 
 > [!NOTE]
 > These props are all optional. If you don't provide any props, the clock will be rendered with the default configuration.
+
+Both clocks also accept a `ref` and the attributes of a `<time>` element, such as `className`, `style` and `id`.
 
 ### Analog clock
 
@@ -40,6 +63,34 @@ const App = () => (
     </tr>
   </thead>
   <tbody>
+    <tr>
+      <td>timeZone</td>
+      <td>
+        <pre>
+string
+        </pre>
+      </td>
+      <td>
+        <pre>
+the user's time zone
+        </pre>
+      </td>
+      <td>An IANA time zone, such as <code>Asia/Tokyo</code></td>
+    </tr>
+    <tr>
+      <td>value</td>
+      <td>
+        <pre>
+Date | number
+        </pre>
+      </td>
+      <td>
+        <pre>
+the current time
+        </pre>
+      </td>
+      <td>A fixed time to show instead of the current time. With a <code>timeZone</code>, it is also rendered on the server</td>
+    </tr>
     <tr>
       <td>frame</td>
       <td>
@@ -228,6 +279,48 @@ const App = () => (
   </thead>
   <tbody>
     <tr>
+      <td>timeZone</td>
+      <td>
+        <pre>
+string
+        </pre>
+      </td>
+      <td>
+        <pre>
+the user's time zone
+        </pre>
+      </td>
+      <td>An IANA time zone, such as <code>Asia/Tokyo</code></td>
+    </tr>
+    <tr>
+      <td>value</td>
+      <td>
+        <pre>
+Date | number
+        </pre>
+      </td>
+      <td>
+        <pre>
+the current time
+        </pre>
+      </td>
+      <td>A fixed time to show instead of the current time. With a <code>timeZone</code>, it is also rendered on the server</td>
+    </tr>
+    <tr>
+      <td>hour12</td>
+      <td>
+        <pre>
+boolean
+        </pre>
+      </td>
+      <td>
+        <pre>
+false
+        </pre>
+      </td>
+      <td>Show a 12-hour clock with AM or PM</td>
+    </tr>
+    <tr>
       <td>hourSegment</td>
       <td>
         <pre>
@@ -323,6 +416,34 @@ const App = () => (
       </pre>
       </td>
       <td>Configuration for the separator between segments</td>
+    </tr>
+    <tr>
+      <td>period</td>
+      <td>
+        <pre>
+{
+  show: boolean
+  color: CSSProperties['color']
+  fontSize: CSSProperties['fontSize']
+  fontFamily: CSSProperties['fontFamily']
+  fontWeight: CSSProperties['fontWeight']
+  gap: number
+}
+        </pre>
+      </td>
+      <td>
+        <pre>
+{
+  show: true
+  color: '#313638'
+  fontSize: '28px'
+  fontFamily: 'inherit'
+  fontWeight: 'bold'
+  gap: 10
+}
+        </pre>
+      </td>
+      <td>Configuration for the AM or PM of a 12-hour clock</td>
     </tr>
   </tbody>
 </table>

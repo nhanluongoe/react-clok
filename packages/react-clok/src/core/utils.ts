@@ -11,6 +11,10 @@ export function toCssSize(value: string | number): string {
   return typeof value === "number" ? `${value}px` : value;
 }
 
+export function isPercentage(value?: string | number): boolean {
+  return typeof value === "string" && value.includes("%");
+}
+
 const STYLE_PROPS = new Set([
   "boxShadow",
   "color",

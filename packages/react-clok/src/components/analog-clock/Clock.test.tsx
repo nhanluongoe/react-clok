@@ -1,3 +1,4 @@
+import { createRef } from "react";
 import { act, render, screen } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -93,5 +94,54 @@ describe("clock", () => {
     render(<Clock locale="en-US" mark={{ locale: "ar-EG" }} />);
 
     expect(screen.getByText("١٢")).toBeInTheDocument();
+  });
+
+  it("should pass other props and the ref to the root element", () => {
+    const ref = createRef<HTMLTimeElement>();
+    render(
+      <Clock
+        ref={ref}
+        id="clock"
+        className="my-clock"
+        style={{ opacity: 0.5 }}
+        aria-label="Local time"
+      />,
+    );
+    const time = screen.getByRole("time");
+
+    expect(ref.current).toBe(time);
+    expect(time).toHaveAttribute("id", "clock");
+    expect(time).toHaveAttribute("aria-label", "Local time");
+    expect(time).toHaveClass("my-clock");
+    expect(time).toHaveStyle("opacity: 0.5");
+  });
+
+  it("should show a fixed time in a time zone, also on the server", () => {
+    const html = document.createElement("div");
+    html.innerHTML = renderToString(
+      <Clock value={Date.UTC(2024, 0, 1, 12, 0, 0)} timeZone="Asia/Tokyo" />,
+    );
+
+    // 9 PM is 270deg after a full turn
+    expect(html.innerHTML).toContain("rotate(540deg) translateY(-50%)");
+    expect(html).toHaveTextContent(/9:00:00\sPM/);
+  });
+
+  it("should wait for the browser's time zone to show a fixed time", () => {
+    const html = document.createElement("div");
+    html.innerHTML = renderToString(<Clock value={0} />);
+
+    expect(html.querySelector("time")).not.toHaveAttribute("datetime");
+  });
+
+  it("should fill its parent when its size is a percentage", () => {
+    const { rerender } = render(<Clock frame={{ size: "50%" }} />);
+    const time = screen.getByRole("time");
+
+    expect(time).toHaveStyle("width: auto");
+    expect(time).not.toHaveAttribute("fill");
+
+    rerender(<Clock />);
+    expect(time).toHaveStyle("width: fit-content");
   });
 });
