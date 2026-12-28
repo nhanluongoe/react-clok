@@ -1,5 +1,6 @@
 import styled from "@emotion/styled";
 import { CSSProperties } from "react";
+import { styleOptions } from "../../core/utils";
 
 const DEFAULT_CONFIG = {
   size: 10,
@@ -13,14 +14,14 @@ export interface ClockSeparatorProps {
   color?: CSSProperties["color"];
 }
 
-const StyledClockSeparator = styled.div<ClockSeparatorProps>`
+const StyledClockSeparator = styled("div", styleOptions)<ClockSeparatorProps>`
   display: flex;
   gap: ${({ gap = DEFAULT_CONFIG.gap }) => gap}px;
   flex-direction: column;
   align-items: center;
 `;
 
-const ClockSeparatorDot = styled.div<ClockSeparatorProps>`
+const ClockSeparatorDot = styled("div", styleOptions)<ClockSeparatorProps>`
   width: ${({ size = DEFAULT_CONFIG.size }) => size}px;
   height: ${({ size = DEFAULT_CONFIG.size }) => size}px;
   border-radius: 50%;

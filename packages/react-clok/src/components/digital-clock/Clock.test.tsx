@@ -1,8 +1,17 @@
 import { act, render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import DigitalClock from "./Clock";
 
 describe("digital clock", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2024, 0, 1, 3, 30, 15));
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   it("should render properly", () => {
     render(<DigitalClock />);
     const time = screen.getByRole("time");
@@ -10,20 +19,25 @@ describe("digital clock", () => {
     expect(time).toBeInTheDocument();
   });
 
-  it("should have date time attribute properly", async () => {
-    act(() => {
-      render(<DigitalClock />);
-    });
+  it("should show the current time as soon as it is mounted", () => {
+    render(<DigitalClock />);
     const time = screen.getByRole("time");
 
-    expect(time.getAttribute("datetime")).toBe("");
+    expect(time).toHaveAttribute("datetime", new Date().toISOString());
+  });
 
-    // Wait for the clock to update the state
-    await act(async () => {
-      await sleep(1000);
+  it("should update the time every second", () => {
+    render(<DigitalClock />);
+    const time = screen.getByRole("time");
+
+    act(() => {
+      vi.advanceTimersByTime(1000);
     });
 
-    expect(time.getAttribute("datetime")).not.toBe("");
+    expect(time).toHaveAttribute(
+      "datetime",
+      new Date(2024, 0, 1, 3, 30, 16).toISOString(),
+    );
   });
 
   it("should show seconds by default", () => {
@@ -39,11 +53,4 @@ describe("digital clock", () => {
 
     expect(seconds).toHaveLength(0);
   });
-
-  /**
-    Utils
-  */
-  function sleep(period: number) {
-    return new Promise((resolve) => setTimeout(resolve, period));
-  }
 });

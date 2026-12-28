@@ -35,7 +35,7 @@ export default function Clock(props: ClockProps) {
         <ClockHourHand deg={hourDeg} {...hourHand} />
         <ClockMinuteHand deg={minuteDeg} {...minuteHand} />
         <ClockSecondHand deg={secondDeg} {...secondHand} />
-        <ClockMark {...mark} locale={locale} />
+        <ClockMark {...mark} locale={mark?.locale ?? locale} />
         <ClockCenter {...center} />
       </ClockFrame>
     </Time>

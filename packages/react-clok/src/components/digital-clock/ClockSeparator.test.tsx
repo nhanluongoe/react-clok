@@ -14,7 +14,7 @@ describe("digital clock separators", () => {
     render(<ClockSeparator />);
     const separators = screen.queryAllByTestId("clock-separator-dot");
 
-    expect(separators[0]).toHaveStyle("background-color: rgb(0, 0, 0)");
+    expect(separators[0]).toHaveStyle("background-color: rgb(49, 54, 56)");
   });
 
   it("should have color red by passing", () => {
@@ -24,19 +24,27 @@ describe("digital clock separators", () => {
     expect(separators[0]).toHaveStyle("background-color: rgb(255, 0, 0)");
   });
 
-  it("should have a size of 12px by default", () => {
+  it("should have a size of 10px by default", () => {
     render(<ClockSeparator />);
+    const separators = screen.queryAllByTestId("clock-separator-dot");
+
+    expect(separators[0]).toHaveStyle("width: 10px");
+    expect(separators[0]).toHaveStyle("height: 10px");
+  });
+
+  it("should have a size of 12px by passing", () => {
+    render(<ClockSeparator size={12} />);
     const separators = screen.queryAllByTestId("clock-separator-dot");
 
     expect(separators[0]).toHaveStyle("width: 12px");
     expect(separators[0]).toHaveStyle("height: 12px");
   });
 
-  it("should have a size of 10px by passing", () => {
-    render(<ClockSeparator size={10} />);
+  it("should not render styling props as attributes", () => {
+    render(<ClockSeparator size={12} color="red" />);
     const separators = screen.queryAllByTestId("clock-separator-dot");
 
-    expect(separators[0]).toHaveStyle("width: 10px");
-    expect(separators[0]).toHaveStyle("height: 10px");
+    expect(separators[0]).not.toHaveAttribute("size");
+    expect(separators[0]).not.toHaveAttribute("color");
   });
 });

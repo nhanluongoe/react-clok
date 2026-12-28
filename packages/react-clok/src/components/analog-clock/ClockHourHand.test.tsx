@@ -48,4 +48,14 @@ describe("clock hour hand", () => {
   });
 
   // Since the minute hand and second hand are similar to the hour hand, we can skip the tests for them
+
+  it("should treat a numeric width and length as pixels", () => {
+    const { container } = render(
+      <ClockHourHand deg={1} width={12} length={80} />,
+    );
+    const hourHand = container.querySelector("div");
+
+    expect(hourHand).toHaveStyle("height: 12px");
+    expect(hourHand).toHaveStyle("width: 80px");
+  });
 });

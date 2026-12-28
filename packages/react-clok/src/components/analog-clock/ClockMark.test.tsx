@@ -16,7 +16,7 @@ describe("clock mark", () => {
         number={{
           show: false,
         }}
-      />
+      />,
     );
     const number = container.querySelector("span");
 
@@ -36,7 +36,7 @@ describe("clock mark", () => {
         number={{
           color: "red",
         }}
-      />
+      />,
     );
     const number = container.querySelector("span");
 
@@ -70,7 +70,7 @@ describe("clock mark", () => {
         primaryMark={{
           color: "red",
         }}
-      />
+      />,
     );
     const marks = screen.queryAllByTestId("clock-primary-mark");
 
@@ -90,12 +90,67 @@ describe("clock mark", () => {
         primaryMark={{
           width: "8px",
         }}
-      />
+      />,
     );
     const marks = screen.queryAllByTestId("clock-primary-mark");
 
     expect(marks[0]).toHaveStyle("width: 8px");
   });
 
-  // Since the secondary mark is similar to the primary mark, we can skip the tests for the secondary mark.
+  it("should have secondary mark shown by default", () => {
+    render(<ClockMark />);
+
+    expect(screen.queryAllByTestId("clock-secondary-mark")).toHaveLength(48);
+  });
+
+  it("should keep secondary mark shown when only its color is passed", () => {
+    render(<ClockMark secondaryMark={{ color: "red" }} />);
+    const marks = screen.queryAllByTestId("clock-secondary-mark");
+
+    expect(marks).toHaveLength(48);
+    expect(marks[0]).toHaveStyle("background-color: rgb(255, 0, 0)");
+  });
+
+  it("should have secondary mark hidden by passing", () => {
+    render(<ClockMark secondaryMark={{ show: false }} />);
+
+    expect(screen.queryAllByTestId("clock-secondary-mark")).toHaveLength(0);
+  });
+
+  it("should treat numeric sizes as pixels", () => {
+    const { container } = render(
+      <ClockMark
+        primaryMark={{ width: 8 }}
+        secondaryMark={{ width: 4 }}
+        number={{ fontSize: 20 }}
+      />,
+    );
+
+    expect(screen.getAllByTestId("clock-primary-mark")[0]).toHaveStyle(
+      "width: 8px",
+    );
+    expect(screen.getAllByTestId("clock-secondary-mark")[0]).toHaveStyle(
+      "width: 4px",
+    );
+    expect(container.querySelector("span")).toHaveStyle("font-size: 20px");
+  });
+
+  it("should not render styling props as attributes", () => {
+    const { container } = render(
+      <ClockMark
+        primaryMark={{ width: 8, color: "red" }}
+        number={{ color: "red", fontSize: 20, fontWeight: 400 }}
+      />,
+    );
+
+    expect(
+      screen
+        .getAllByTestId("clock-primary-mark")[0]!
+        .getAttributeNames()
+        .sort(),
+    ).toEqual(["class", "data-testid"]);
+    expect(container.querySelector("span")!.getAttributeNames()).toEqual([
+      "class",
+    ]);
+  });
 });
