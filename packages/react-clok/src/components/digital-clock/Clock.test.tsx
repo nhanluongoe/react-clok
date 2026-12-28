@@ -88,8 +88,9 @@ describe("digital clock", () => {
     expect(html.querySelectorAll("[data-testid^=clock-second]")).toHaveLength(
       4,
     );
-    // The digits only get a border color when they show a number
-    expect(html.innerHTML).not.toMatch(/border-\w+-color/);
+    // Every border of a digit is transparent until it shows a number
+    expect(html.innerHTML).toMatch(/border-top-color:transparent/);
+    expect(html.innerHTML).not.toMatch(/border-\w+-color:(?!transparent)/);
   });
 
   it("should pass other props and the ref to the root element", () => {
@@ -110,6 +111,10 @@ describe("digital clock", () => {
     expect(time).toHaveAttribute("aria-label", "Local time");
     expect(time).toHaveClass("my-clock");
     expect(time).toHaveStyle("opacity: 0.5");
+  });
+
+  it("should not render style elements, which can break hydration", () => {
+    expect(renderToString(<DigitalClock />)).not.toContain("<style");
   });
 
   it("should use the time zone", () => {

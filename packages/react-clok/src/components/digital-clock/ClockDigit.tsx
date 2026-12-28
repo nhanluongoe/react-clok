@@ -1,7 +1,4 @@
-import styled from "@emotion/styled";
-import { css } from "@emotion/react";
 import { CSSProperties } from "react";
-import { styleOptions } from "../../core/utils";
 
 const DEFAULT_CONFIG = {
   width: 5,
@@ -9,25 +6,6 @@ const DEFAULT_CONFIG = {
   size: 70,
   gap: 10,
 };
-
-const DigitBase = styled("div", styleOptions)<ClockDigitProps>`
-  box-sizing: border-box;
-  border: solid transparent;
-  width: ${({ size = DEFAULT_CONFIG.size }) => size}px;
-  height: ${({ size = DEFAULT_CONFIG.size }) => size}px;
-  margin: 0 ${({ gap = DEFAULT_CONFIG.gap }) => gap}px;
-  border-width: ${({ width = DEFAULT_CONFIG.width }) => width}px;
-`;
-
-const DigitTop = styled(DigitBase)<ClockDigitProps>`
-  border-bottom-width: ${({ width = DEFAULT_CONFIG.width }) => width / 2}px;
-  ${topFragmentStyle};
-`;
-
-const DigitBottom = styled(DigitBase)<ClockDigitProps>`
-  border-top-width: ${({ width = DEFAULT_CONFIG.width }) => width / 2}px;
-  ${bottomFragmentStyle};
-`;
 
 export interface ClockDigitProps {
   /** Without a number, the digit is blank but still takes up its space. */
@@ -39,180 +17,96 @@ export interface ClockDigitProps {
   className?: string;
 }
 
-export default function ClockDigit(props: ClockDigitProps) {
+type Side = "top" | "right" | "bottom" | "left";
+
+/**
+ * A digit is two boxes on top of each other. These are the borders of the top
+ * and the bottom box that each number lights up. The boxes share the middle
+ * line, so each of them draws half of it.
+ */
+const LIT_SIDES: Record<number, [Side[], Side[]]> = {
+  0: [
+    ["top", "right", "left"],
+    ["right", "bottom", "left"],
+  ],
+  1: [["right"], ["right"]],
+  2: [
+    ["top", "right", "bottom"],
+    ["top", "bottom", "left"],
+  ],
+  3: [
+    ["top", "right", "bottom"],
+    ["top", "right", "bottom"],
+  ],
+  4: [
+    ["right", "bottom", "left"],
+    ["top", "right"],
+  ],
+  5: [
+    ["top", "bottom", "left"],
+    ["top", "right", "bottom"],
+  ],
+  6: [
+    ["top", "bottom", "left"],
+    ["top", "right", "bottom", "left"],
+  ],
+  7: [["top", "right"], ["right"]],
+  8: [
+    ["top", "right", "bottom", "left"],
+    ["top", "right", "bottom", "left"],
+  ],
+  9: [
+    ["top", "right", "bottom", "left"],
+    ["top", "right", "bottom"],
+  ],
+};
+
+export default function ClockDigit({
+  number,
+  width = DEFAULT_CONFIG.width,
+  color = DEFAULT_CONFIG.color,
+  size = DEFAULT_CONFIG.size,
+  gap = DEFAULT_CONFIG.gap,
+  ...rest
+}: ClockDigitProps) {
+  const [top, bottom] = (number !== undefined && LIT_SIDES[number]) || [[], []];
+
+  function boxStyle(litSides: Side[], middle: Side): CSSProperties {
+    const borderColor = (side: Side) =>
+      litSides.includes(side) ? color : "transparent";
+    const borderWidth = (side: Side) =>
+      `${side === middle ? width / 2 : width}px`;
+
+    // React can't update a shorthand like `border` together with its parts
+    return {
+      boxSizing: "border-box",
+      width: `${size}px`,
+      height: `${size}px`,
+      margin: `0 ${gap}px`,
+      borderStyle: "solid",
+      borderTopWidth: borderWidth("top"),
+      borderRightWidth: borderWidth("right"),
+      borderBottomWidth: borderWidth("bottom"),
+      borderLeftWidth: borderWidth("left"),
+      borderTopColor: borderColor("top"),
+      borderRightColor: borderColor("right"),
+      borderBottomColor: borderColor("bottom"),
+      borderLeftColor: borderColor("left"),
+    };
+  }
+
   return (
     <div>
-      <DigitTop data-testid="clock-digit-top" {...props}></DigitTop>
-      <DigitBottom data-testid="clock-digit-bottom" {...props}></DigitBottom>
+      <div
+        data-testid="clock-digit-top"
+        {...rest}
+        style={boxStyle(top, "bottom")}
+      />
+      <div
+        data-testid="clock-digit-bottom"
+        {...rest}
+        style={boxStyle(bottom, "top")}
+      />
     </div>
   );
-}
-
-function topFragmentStyle(props: {
-  number?: number;
-  color?: CSSProperties["color"];
-}) {
-  const { number, color = DEFAULT_CONFIG.color } = props;
-  if (number === 0) {
-    return css`
-      border-top-color: ${color};
-      border-right-color: ${color};
-      border-left-color: ${color};
-    `;
-  }
-
-  if (number === 1) {
-    return css`
-      border-right-color: ${color};
-    `;
-  }
-
-  if (number === 2) {
-    return css`
-      border-top-color: ${color};
-      border-right-color: ${color};
-      border-bottom-color: ${color};
-    `;
-  }
-
-  if (number === 3) {
-    return css`
-      border-top-color: ${color};
-      border-right-color: ${color};
-      border-bottom-color: ${color};
-    `;
-  }
-
-  if (number === 4) {
-    return css`
-      border-right-color: ${color};
-      border-left-color: ${color};
-      border-bottom-color: ${color};
-    `;
-  }
-
-  if (number === 5) {
-    return css`
-      border-top-color: ${color};
-      border-left-color: ${color};
-      border-bottom-color: ${color};
-    `;
-  }
-
-  if (number === 6) {
-    return css`
-      border-top-color: ${color};
-      border-left-color: ${color};
-      border-bottom-color: ${color};
-    `;
-  }
-
-  if (number === 7) {
-    return css`
-      border-top-color: ${color};
-      border-right-color: ${color};
-    `;
-  }
-
-  if (number === 8) {
-    return css`
-      border-top-color: ${color};
-      border-right-color: ${color};
-      border-left-color: ${color};
-      border-bottom-color: ${color};
-    `;
-  }
-
-  if (number === 9) {
-    return css`
-      border-top-color: ${color};
-      border-right-color: ${color};
-      border-left-color: ${color};
-      border-bottom-color: ${color};
-    `;
-  }
-}
-
-function bottomFragmentStyle(props: {
-  number?: number;
-  color?: CSSProperties["color"];
-}) {
-  const { number, color = DEFAULT_CONFIG.color } = props;
-
-  if (number === 0) {
-    return css`
-      border-right-color: ${color};
-      border-left-color: ${color};
-      border-bottom-color: ${color};
-    `;
-  }
-
-  if (number === 1) {
-    return css`
-      border-right-color: ${color};
-    `;
-  }
-
-  if (number === 2) {
-    return css`
-      border-top-color: ${color};
-      border-bottom-color: ${color};
-      border-left-color: ${color};
-    `;
-  }
-
-  if (number === 3) {
-    return css`
-      border-right-color: ${color};
-      border-top-color: ${color};
-      border-bottom-color: ${color};
-    `;
-  }
-
-  if (number === 4) {
-    return css`
-      border-right-color: ${color};
-      border-top-color: ${color};
-    `;
-  }
-
-  if (number === 5) {
-    return css`
-      border-top-color: ${color};
-      border-right-color: ${color};
-      border-bottom-color: ${color};
-    `;
-  }
-
-  if (number === 6) {
-    return css`
-      border-top-color: ${color};
-      border-left-color: ${color};
-      border-bottom-color: ${color};
-      border-right-color: ${color};
-    `;
-  }
-
-  if (number === 7) {
-    return css`
-      border-right-color: ${color};
-    `;
-  }
-
-  if (number === 8) {
-    return css`
-      border-top-color: ${color};
-      border-right-color: ${color};
-      border-left-color: ${color};
-      border-bottom-color: ${color};
-    `;
-  }
-
-  if (number === 9) {
-    return css`
-      border-right-color: ${color};
-      border-top-color: ${color};
-      border-bottom-color: ${color};
-    `;
-  }
 }

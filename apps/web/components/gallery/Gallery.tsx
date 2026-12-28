@@ -1,8 +1,3 @@
-// Emotion moves the styles of server-rendered clocks when it loads. Inside a
-// client component that happens before React hydrates the clocks. In a server
-// component it happens during hydration, which fails.
-"use client";
-
 import { AnalogClock, DigitalClock } from "react-clok";
 import CopyButton from "./CopyButton";
 import toJsx from "./to-jsx";

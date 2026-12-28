@@ -1,4 +1,3 @@
-import styled from "@emotion/styled";
 import { forwardRef, HTMLAttributes } from "react";
 import useTime, { TimeOptions } from "../../core/use-time";
 import { isPercentage, withDefaults } from "../../core/utils";
@@ -28,16 +27,6 @@ export interface ClockProps
   mark?: ClockMarkProps & { locale?: string };
 }
 
-// A percentage size is relative to this element, so it has to fill its parent
-const Time = styled("time", {
-  shouldForwardProp: (prop) => prop !== "fill",
-})`
-  display: block;
-  position: relative;
-  width: ${({ fill }: { fill: boolean }) => (fill ? "auto" : "fit-content")};
-  height: 100%;
-`;
-
 const Clock = forwardRef<HTMLTimeElement, ClockProps>(function Clock(
   {
     timeZone,
@@ -50,6 +39,7 @@ const Clock = forwardRef<HTMLTimeElement, ClockProps>(function Clock(
     secondHand,
     center,
     mark,
+    style,
     ...rest
   },
   ref,
@@ -58,11 +48,18 @@ const Clock = forwardRef<HTMLTimeElement, ClockProps>(function Clock(
   const clockLocale = mark?.locale ?? locale;
 
   return (
-    <Time
+    <time
       {...rest}
       ref={ref}
       dateTime={time?.date.toISOString()}
-      fill={isPercentage(frame?.size)}
+      style={{
+        display: "block",
+        position: "relative",
+        // A percentage size is relative to this element, so fill the parent
+        width: isPercentage(frame?.size) ? "auto" : "fit-content",
+        height: "100%",
+        ...style,
+      }}
     >
       {time && (
         // The server and the browser can format the same time differently
@@ -99,7 +96,7 @@ const Clock = forwardRef<HTMLTimeElement, ClockProps>(function Clock(
         />
         <ClockCenter {...withDefaults(center, { color })} />
       </ClockFrame>
-    </Time>
+    </time>
   );
 });
 

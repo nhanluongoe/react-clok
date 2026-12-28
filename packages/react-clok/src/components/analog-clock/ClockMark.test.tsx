@@ -1,3 +1,4 @@
+import { renderToStaticMarkup } from "react-dom/server";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import ClockMark from "./ClockMark";
@@ -111,14 +112,10 @@ describe("clock mark", () => {
   });
 
   it("should scale the numbers with the clock by default", () => {
-    const { container } = render(<ClockMark />);
-
-    // jsdom doesn't resolve container units, so check the CSS itself
-    const { className } = container.querySelector("span")!;
-    const css = document.head.textContent!;
-    const rule = css.slice(css.indexOf(`.${className}{`)).split("}")[0];
-
-    expect(rule).toContain("font-size:1rem;font-size:max(8px, 5.5556cqw);");
+    // jsdom doesn't support container units, so check the HTML itself
+    expect(renderToStaticMarkup(<ClockMark />)).toContain(
+      "font-size:max(8px, 5.5556cqw)",
+    );
   });
 
   it("should keep secondary mark shown when only its color is passed", () => {
@@ -166,9 +163,9 @@ describe("clock mark", () => {
         .getAllByTestId("clock-primary-mark")[0]!
         .getAttributeNames()
         .sort(),
-    ).toEqual(["class", "data-testid"]);
+    ).toEqual(["data-testid", "style"]);
     expect(container.querySelector("span")!.getAttributeNames()).toEqual([
-      "class",
+      "style",
     ]);
   });
 });

@@ -1,6 +1,4 @@
-import styled from "@emotion/styled";
 import { CSSProperties } from "react";
-import { styleOptions } from "../../core/utils";
 
 const DEFAULT_CONFIG = {
   size: 10,
@@ -15,37 +13,37 @@ export interface ClockSeparatorProps {
   color?: CSSProperties["color"];
 }
 
-const StyledClockSeparator = styled("div", styleOptions)<ClockSeparatorProps>`
-  display: flex;
-  gap: ${({ gap = DEFAULT_CONFIG.gap }) => gap}px;
-  flex-direction: column;
-  align-items: center;
-`;
-
-const ClockSeparatorDot = styled("div", styleOptions)<ClockSeparatorProps>`
-  width: ${({ size = DEFAULT_CONFIG.size }) => size}px;
-  height: ${({ size = DEFAULT_CONFIG.size }) => size}px;
-  border-radius: 50%;
-  background-color: ${({ color = DEFAULT_CONFIG.color }) => color};
-`;
-
-export default function ClockSeparator(props: ClockSeparatorProps) {
-  const { show = true, size, gap, color } = props;
-
+export default function ClockSeparator({
+  show = true,
+  size = DEFAULT_CONFIG.size,
+  gap = DEFAULT_CONFIG.gap,
+  color = DEFAULT_CONFIG.color,
+}: ClockSeparatorProps) {
   if (!show) return null;
 
+  const dot = (
+    <div
+      data-testid="clock-separator-dot"
+      style={{
+        width: `${size}px`,
+        height: `${size}px`,
+        backgroundColor: color,
+        borderRadius: "50%",
+      }}
+    />
+  );
+
   return (
-    <StyledClockSeparator gap={gap}>
-      <ClockSeparatorDot
-        data-testid="clock-separator-dot"
-        size={size}
-        color={color}
-      />
-      <ClockSeparatorDot
-        data-testid="clock-separator-dot"
-        size={size}
-        color={color}
-      />
-    </StyledClockSeparator>
+    <div
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        gap: `${gap}px`,
+      }}
+    >
+      {dot}
+      {dot}
+    </div>
   );
 }

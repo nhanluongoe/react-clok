@@ -1,3 +1,4 @@
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { render } from "@testing-library/react";
 import ClockFrame from "./ClockFrame";
@@ -36,10 +37,13 @@ describe("Clock frame", () => {
   });
 
   it("should have a frame width of 6px by default", () => {
-    const { container } = render(<ClockFrame />);
-    const frame = container.firstChild;
-
-    expect(frame).toHaveStyle("border-width: 6px");
+    // jsdom doesn't support calc in borders, so check the HTML itself
+    expect(renderToStaticMarkup(<ClockFrame />)).toContain(
+      "border-width:calc(300px * 0.02)",
+    );
+    expect(renderToStaticMarkup(<ClockFrame size="50%" />)).toContain(
+      "border-width:6px",
+    );
   });
 
   it("should have a 8px of frame width by passing", () => {
@@ -72,12 +76,9 @@ describe("Clock frame", () => {
   });
 
   it("should scale the default border with the size", () => {
-    const { container } = render(<ClockFrame size={100} />);
-    const { className } = container.firstElementChild!;
-    const css = document.head.textContent!;
-    const rule = css.slice(css.indexOf(`.${className}{`)).split("}")[0];
-
-    expect(rule).toContain("border-width:calc(100px * 0.02);");
+    expect(renderToStaticMarkup(<ClockFrame size={100} />)).toContain(
+      "border-width:calc(100px * 0.02)",
+    );
   });
 
   it("should not render styling props as attributes", () => {
@@ -85,7 +86,7 @@ describe("Clock frame", () => {
       <ClockFrame size="250px" width="4px" color="red" boxShadow="none" />,
     );
 
-    expect(container.firstElementChild!.getAttributeNames()).toEqual(["class"]);
+    expect(container.firstElementChild!.getAttributeNames()).toEqual(["style"]);
   });
 
   it("should have a background by passing", () => {
@@ -94,6 +95,6 @@ describe("Clock frame", () => {
     expect(container.firstChild).toHaveStyle(
       "background-color: rgb(255, 255, 255)",
     );
-    expect(container.firstElementChild!.getAttributeNames()).toEqual(["class"]);
+    expect(container.firstElementChild!.getAttributeNames()).toEqual(["style"]);
   });
 });

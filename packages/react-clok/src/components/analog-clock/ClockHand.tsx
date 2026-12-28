@@ -1,12 +1,5 @@
-import styled from "@emotion/styled";
 import { CSSProperties } from "react";
-const StyledClockHand = styled.div`
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform-origin: 0 0;
-  border-radius: 16px;
-`;
+import { toCssSize } from "../../core/utils";
 
 export interface ClockHandProps {
   deg: number;
@@ -17,18 +10,30 @@ export interface ClockHandProps {
 }
 
 export default function ClockHand({
-  className,
   deg,
   show = true,
-}: { className?: string } & ClockHandProps) {
+  length = 0,
+  width = 0,
+  color,
+  ...rest
+}: ClockHandProps) {
   if (!show) return null;
 
-  // The angle changes on every tick, so it is an inline style. In the styled
-  // CSS, each new angle would add another rule to the page.
+  // The hand is a horizontal bar from the center to the 3 o'clock position
   return (
-    <StyledClockHand
-      className={className}
-      style={{ transform: `rotate(${deg - 90}deg) translateY(-50%)` }}
+    <div
+      {...rest}
+      style={{
+        position: "absolute",
+        top: "50%",
+        left: "50%",
+        width: toCssSize(length),
+        height: toCssSize(width),
+        backgroundColor: color,
+        borderRadius: "16px",
+        transformOrigin: "0 0",
+        transform: `rotate(${deg - 90}deg) translateY(-50%)`,
+      }}
     />
   );
 }

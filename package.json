@@ -18,5 +18,14 @@
   "packageManager": "pnpm@9.15.9",
   "engines": {
     "node": ">=18"
+  },
+  "pnpm": {
+    "packageExtensions": {
+      "next": {
+        "peerDependencies": {
+          "@types/react": "*"
+        }
+      }
+    }
   }
 }

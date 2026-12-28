@@ -1,6 +1,5 @@
-import styled from "@emotion/styled";
 import { CSSProperties, ReactNode } from "react";
-import { isPercentage, styleOptions, toCssSize } from "../../core/utils";
+import { isPercentage, toCssSize } from "../../core/utils";
 
 export interface ClockFrameProps {
   children?: ReactNode;
@@ -22,47 +21,50 @@ const DEFAULT_CONFIG = {
 const BORDER_RATIO = 0.02;
 
 /**
- * Without a width, the border scales with the clock. A size that can't be used
- * in this calc, such as a percentage, falls back to the default width.
+ * Without a width, the border scales with the clock. Borders can't use
+ * percentages, so a clock with a percentage size gets the default width.
  */
-function borderStyle({
-  width,
+function getBorderWidth(
+  width: ClockFrameProps["width"],
+  size: string | number,
+): string {
+  if (width !== undefined) return toCssSize(width);
+  if (isPercentage(size)) return DEFAULT_CONFIG.width;
+
+  return `calc(${toCssSize(size)} * ${BORDER_RATIO})`;
+}
+
+export default function ClockFrame({
+  children,
+  background,
   color = DEFAULT_CONFIG.color,
+  width,
   size = DEFAULT_CONFIG.size,
+  boxShadow = DEFAULT_CONFIG.boxShadow,
+  ...rest
 }: ClockFrameProps) {
-  if (width !== undefined) {
-    return `border: ${toCssSize(width)} solid ${color};`;
-  }
-
-  return `
-    border: ${DEFAULT_CONFIG.width} solid ${color};
-    border-width: calc(${toCssSize(size)} * ${BORDER_RATIO});
-  `;
-}
-
-/** A percentage height needs a parent with a height, so follow the width. */
-function heightStyle({ size = DEFAULT_CONFIG.size }: ClockFrameProps) {
-  return isPercentage(size)
-    ? "aspect-ratio: 1;"
-    : `height: ${toCssSize(size)};`;
-}
-
-// The frame is a container so that the numbers can scale with its size
-const StyledClockFrame = styled("div", styleOptions)<ClockFrameProps>`
-  position: relative;
-  box-sizing: border-box;
-  container-type: inline-size;
-  border-radius: 9999px;
-  ${borderStyle}
-  width: ${({ size = DEFAULT_CONFIG.size }) => toCssSize(size)};
-  ${heightStyle}
-  ${({ background }) =>
-    background !== undefined && `background: ${background};`}
-  box-shadow: ${({ boxShadow = DEFAULT_CONFIG.boxShadow }) => boxShadow};
-`;
-
-export default function ClockFrame(props: ClockFrameProps) {
-  const { children, ...rest } = props;
-
-  return <StyledClockFrame {...rest}>{children}</StyledClockFrame>;
+  return (
+    <div
+      {...rest}
+      style={{
+        position: "relative",
+        boxSizing: "border-box",
+        // The frame is a container so that the numbers can scale with its size
+        containerType: "inline-size",
+        width: toCssSize(size),
+        // A percentage height needs a parent with a height, so follow the width
+        ...(isPercentage(size)
+          ? { aspectRatio: "1" }
+          : { height: toCssSize(size) }),
+        background,
+        borderStyle: "solid",
+        borderWidth: getBorderWidth(width, size),
+        borderColor: color,
+        borderRadius: "9999px",
+        boxShadow,
+      }}
+    >
+      {children}
+    </div>
+  );
 }
