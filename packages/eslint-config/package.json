@@ -8,6 +8,7 @@
     "react-internal.js"
   ],
   "devDependencies": {
+    "@next/eslint-plugin-next": "^14.2.35",
     "@vercel/style-guide": "^5.2.0",
     "eslint-config-turbo": "^2.0.0",
     "eslint-config-prettier": "^9.1.0",
