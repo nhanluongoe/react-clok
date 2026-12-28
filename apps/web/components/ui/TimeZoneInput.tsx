@@ -14,7 +14,7 @@ const TIME_ZONES = [
 export default function TimeZoneInput(props: ComponentProps<"select">) {
   return (
     <label className="flex h-9 items-center gap-3">
-      <span>Time zone</span>
+      <span className="mr-auto">Time zone</span>
       <select
         {...props}
         className="cursor-pointer rounded-none border-b border-line bg-transparent py-1 text-ink outline-none transition-colors hover:border-muted focus:border-accent"

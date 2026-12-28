@@ -1,6 +1,6 @@
 import { AnalogClock, DigitalClock } from "react-clok";
-import CopyButton from "./CopyButton";
-import toJsx from "./to-jsx";
+import CopyButton from "@/components/ui/CopyButton";
+import toJsx from "@/lib/to-jsx";
 import { Variant, VARIANTS } from "./variants";
 
 type Theme = "light" | "dark";
@@ -8,36 +8,37 @@ type Theme = "light" | "dark";
 /** The same clocks in the same places on a light and a dark surface. */
 export default function Gallery() {
   return (
-    <section aria-labelledby="gallery" className="py-12">
-      <h2
-        id="gallery"
-        className="text-center text-3xl font-medium tracking-tight"
-      >
-        Gallery
-      </h2>
-      <p className="mx-auto mt-3 text-balance px-6 text-center text-muted">
-        Every clock here uses only the props of the two components.
-      </p>
-      <div className="mt-10 grid grid-cols-2">
-        <Surface theme="light" className="justify-end bg-paper text-muted" />
-        <Surface theme="dark" className="bg-night text-[#9fadb5]" />
+    <section aria-labelledby="gallery" className="split -mt-px">
+      <div className="mx-auto grid max-w-7xl grid-cols-2">
+        <div className="px-4 pt-10 sm:px-6 lg:px-10 lg:pt-16">
+          <h2
+            id="gallery"
+            className="text-balance text-xl font-medium tracking-tight sm:text-3xl"
+          >
+            Same props, any look
+          </h2>
+        </div>
+        <p className="px-4 pt-10 text-sm text-[#b9c5cc] sm:px-6 sm:text-base lg:px-14 lg:pt-16">
+          Ten starting points, each for light and dark pages. Copy one and make
+          it yours.
+        </p>
+        <Surface theme="light" />
+        <Surface theme="dark" />
       </div>
     </section>
   );
 }
 
-function Surface({ theme, className }: { theme: Theme; className: string }) {
+function Surface({ theme }: { theme: Theme }) {
   return (
     <div
       role="group"
       aria-label={theme === "light" ? "Light" : "Dark"}
-      className={`flex ${className}`}
+      className={`grid content-start gap-y-12 py-12 lg:grid-cols-2 lg:gap-y-16 lg:py-16 ${theme === "light" ? "text-muted" : "text-[#9fadb5]"}`}
     >
-      <div className="grid w-full max-w-xl content-start gap-y-12 py-12 lg:grid-cols-2">
-        {VARIANTS.map((variant) => (
-          <Item key={variant.name} variant={variant} theme={theme} />
-        ))}
-      </div>
+      {VARIANTS.map((variant) => (
+        <Item key={variant.name} variant={variant} theme={theme} />
+      ))}
     </div>
   );
 }
@@ -64,7 +65,7 @@ function Item({ variant, theme }: { variant: Variant; theme: Theme }) {
         </span>
         <CopyButton
           label={`${variant.name}, ${theme}`}
-          code={toJsx(component, variant[theme])}
+          text={toJsx(component, variant[theme])}
         />
       </figcaption>
     </figure>

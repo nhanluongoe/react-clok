@@ -24,6 +24,8 @@ function formatProp([name, value]: [string, unknown]): string {
 
 /** The code that renders a component with these props. */
 export default function toJsx(component: string, props: object): string {
+  if (Object.keys(props).length === 0) return `<${component} />`;
+
   const lines = Object.entries(props).map((prop) => `  ${formatProp(prop)}\n`);
 
   return `<${component}\n${lines.join("")}/>`;
