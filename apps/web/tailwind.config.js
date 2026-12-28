@@ -12,6 +12,8 @@ module.exports = {
         ink: "#313638",
         muted: "#5c676c",
         line: "#cfdde5",
+        // The dark surface of the gallery
+        night: "#171b1e",
         // The color of the second hand
         accent: "#8b0000",
       },
