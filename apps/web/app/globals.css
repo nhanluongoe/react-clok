@@ -3,6 +3,25 @@
 @tailwind utilities;
 
 @layer components {
+  /* A light and a dark half. The seam runs through the hero and the gallery. */
+  .split {
+    background: linear-gradient(
+      to right,
+      theme("colors.paper") 50%,
+      theme("colors.night") 50%
+    );
+  }
+
+  @screen lg {
+    .split-lg {
+      background: linear-gradient(
+        to right,
+        theme("colors.paper") 50%,
+        theme("colors.night") 50%
+      );
+    }
+  }
+
   .text-link {
     @apply underline decoration-line decoration-2 underline-offset-4 transition-colors hover:decoration-accent;
   }

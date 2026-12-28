@@ -1,16 +1,13 @@
-import AnalogClockSection from "@/components/AnalogClockSection";
-import DigitalClockSection from "@/components/DigitalClockSection";
+import Hero from "@/components/Hero";
 import Gallery from "@/components/gallery/Gallery";
+import Playground from "@/components/playground/Playground";
 
 export default function Home() {
   return (
     <>
+      <Hero />
       <Gallery />
-      <div className="mx-auto max-w-6xl px-6">
-        <AnalogClockSection />
-        <hr className="my-8 border-line" />
-        <DigitalClockSection />
-      </div>
+      <Playground />
     </>
   );
 }
