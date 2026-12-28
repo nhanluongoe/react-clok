@@ -6,7 +6,20 @@ module.exports = {
     "./components/**/*.{js,ts,jsx,tsx,mdx}",
   ],
   theme: {
-    extend: {},
+    extend: {
+      colors: {
+        paper: "#f1faff",
+        ink: "#313638",
+        muted: "#5c676c",
+        line: "#cfdde5",
+        // The color of the second hand
+        accent: "#8b0000",
+      },
+      fontFamily: {
+        sans: ["var(--font-geist-sans)", "system-ui", "sans-serif"],
+        mono: ["var(--font-geist-mono)", "ui-monospace", "monospace"],
+      },
+    },
   },
   plugins: [],
 };

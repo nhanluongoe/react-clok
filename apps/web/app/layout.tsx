@@ -25,9 +25,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="bg-[#F1FAFF]">
+    <html lang="en" className="bg-paper">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} flex flex-col min-h-screen`}
+        className={`${geistSans.variable} ${geistMono.variable} flex min-h-screen flex-col font-sans text-ink antialiased`}
       >
         <Header />
         <main className="flex-grow">{children}</main>
