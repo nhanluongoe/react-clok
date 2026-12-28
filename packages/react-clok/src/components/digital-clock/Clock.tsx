@@ -1,4 +1,3 @@
-import styled from "@emotion/styled";
 import useTime, { TimeOptions } from "../../core/use-time";
 import { withDefaults } from "../../core/utils";
 import VisuallyHidden from "../../core/VisuallyHidden";
@@ -29,10 +28,6 @@ export interface DigitalClockProps
   period?: ClockPeriodProps;
 }
 
-const Time = styled.time`
-  display: block;
-`;
-
 /** The two digits of a value, or blank digits while the time is unknown. */
 function toDigits(value?: number) {
   if (value === undefined) return [undefined, undefined];
@@ -58,17 +53,20 @@ const DigitalClock = forwardRef<HTMLTimeElement, DigitalClockProps>(
       secondSegment,
       separator,
       period,
+      style,
       ...rest
     },
     ref,
   ) {
     const time = useTime({ timeZone, value });
-    const showSecond = secondSegment?.show ?? true;
 
     const segmentProps = withDefaults(segment, { color });
     const hourProps = withDefaults(hourSegment, segmentProps);
     const minuteProps = withDefaults(minuteSegment, segmentProps);
-    const secondProps = withDefaults(secondSegment, segmentProps);
+    const { show: showSecond = true, ...secondProps } = withDefaults(
+      secondSegment,
+      segmentProps,
+    );
     const separatorProps = withDefaults(separator, { color });
 
     const hourDigits = toDigits(hour12 ? toHour12(time?.hour) : time?.hour);
@@ -106,7 +104,12 @@ const DigitalClock = forwardRef<HTMLTimeElement, DigitalClockProps>(
     }
 
     return (
-      <Time {...rest} ref={ref} dateTime={time?.date.toISOString()}>
+      <time
+        {...rest}
+        ref={ref}
+        dateTime={time?.date.toISOString()}
+        style={{ display: "block", ...style }}
+      >
         {time && (
           <VisuallyHidden>
             {hour12 ? `${label} ${toPeriod(time.hour)}` : label}
@@ -143,7 +146,7 @@ const DigitalClock = forwardRef<HTMLTimeElement, DigitalClockProps>(
             <Period {...withDefaults(period, { color })} hour={time?.hour} />
           )}
         </ClockFrame>
-      </Time>
+      </time>
     );
   },
 );

@@ -1,6 +1,5 @@
-import styled from "@emotion/styled";
 import { CSSProperties } from "react";
-import { styleOptions, toCssSize } from "../../core/utils";
+import { toCssSize } from "../../core/utils";
 
 export interface ClockCenterProps {
   show?: boolean;
@@ -13,22 +12,27 @@ const DEFAULT_CONFIG = {
   size: "5%",
 };
 
-const StyledClockCenter = styled("div", styleOptions)<ClockCenterProps>`
-  position: absolute;
-  width: ${({ size = DEFAULT_CONFIG.size }) => toCssSize(size)};
-  height: ${({ size = DEFAULT_CONFIG.size }) => toCssSize(size)};
-  background-color: ${({ color = DEFAULT_CONFIG.color }) => color};
-  border-radius: 9999px;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-`;
-
 export default function ClockCenter({
   show = true,
+  color = DEFAULT_CONFIG.color,
+  size = DEFAULT_CONFIG.size,
   ...rest
 }: ClockCenterProps) {
   if (!show) return null;
 
-  return <StyledClockCenter {...rest} />;
+  return (
+    <div
+      {...rest}
+      style={{
+        position: "absolute",
+        top: "50%",
+        left: "50%",
+        width: toCssSize(size),
+        height: toCssSize(size),
+        backgroundColor: color,
+        borderRadius: "9999px",
+        transform: "translate(-50%, -50%)",
+      }}
+    />
+  );
 }

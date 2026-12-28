@@ -1,6 +1,6 @@
 import { createRef } from "react";
 import { act, render, screen } from "@testing-library/react";
-import { renderToString } from "react-dom/server";
+import { renderToStaticMarkup, renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import Clock from "./Clock";
 
@@ -116,6 +116,18 @@ describe("clock", () => {
     expect(time).toHaveStyle("opacity: 0.5");
   });
 
+  it("should not render style elements, which can break hydration", () => {
+    expect(renderToString(<Clock />)).not.toContain("<style");
+  });
+
+  it("should let the style of the root element override its layout", () => {
+    render(<Clock style={{ display: "none" }} />);
+
+    expect(screen.getByRole("time", { hidden: true })).toHaveStyle(
+      "display: none",
+    );
+  });
+
   it("should show a fixed time in a time zone, also on the server", () => {
     const html = document.createElement("div");
     html.innerHTML = renderToString(
@@ -135,14 +147,13 @@ describe("clock", () => {
   });
 
   it("should fill its parent when its size is a percentage", () => {
-    const { rerender } = render(<Clock frame={{ size: "50%" }} />);
-    const time = screen.getByRole("time");
+    render(<Clock frame={{ size: "50%" }} />);
 
-    expect(time).toHaveStyle("width: auto");
-    expect(time).not.toHaveAttribute("fill");
-
-    rerender(<Clock />);
-    expect(time).toHaveStyle("width: fit-content");
+    expect(screen.getByRole("time")).toHaveStyle("width: auto");
+    // jsdom doesn't support fit-content, so check the HTML itself
+    expect(renderToStaticMarkup(<Clock />)).toMatch(
+      /^<time style="[^"]*width:fit-content/,
+    );
   });
 
   it("should use the color for every part", () => {
@@ -151,7 +162,7 @@ describe("clock", () => {
     const frame = container.querySelector("time > div")!;
     const [hour, minute, second] = frame.querySelectorAll(":scope > div");
 
-    expect(frame).toHaveStyle(`border-color: red`);
+    expect(frame).toHaveStyle("border-color: red");
     for (const part of [
       hour,
       minute,

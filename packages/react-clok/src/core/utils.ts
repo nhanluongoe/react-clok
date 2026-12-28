@@ -26,23 +26,3 @@ export function withDefaults<T extends object>(
 
   return { ...defaults, ...Object.fromEntries(passed) } as T;
 }
-
-const STYLE_PROPS = new Set([
-  "background",
-  "boxShadow",
-  "color",
-  "deg",
-  "fontFamily",
-  "fontSize",
-  "fontWeight",
-  "gap",
-  "number",
-  "show",
-  "size",
-  "width",
-]);
-
-/** Emotion options that keep styling props from being rendered as HTML attributes. */
-export const styleOptions = {
-  shouldForwardProp: (prop: string) => !STYLE_PROPS.has(prop),
-};

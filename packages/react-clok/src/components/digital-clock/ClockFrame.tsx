@@ -1,8 +1,13 @@
-import styled from "@emotion/styled";
+import { HTMLAttributes } from "react";
 
-const ClockFrame = styled.div`
-  display: flex;
-  align-items: center;
-`;
-
-export default ClockFrame;
+export default function ClockFrame({
+  style,
+  ...rest
+}: HTMLAttributes<HTMLDivElement>) {
+  return (
+    <div
+      {...rest}
+      style={{ display: "flex", alignItems: "center", ...style }}
+    />
+  );
+}

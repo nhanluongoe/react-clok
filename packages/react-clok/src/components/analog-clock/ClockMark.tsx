@@ -1,7 +1,6 @@
-import styled from "@emotion/styled";
-import { DEGREE_PER_SECOND } from "../../core/constants";
 import { CSSProperties, Fragment } from "react";
-import { convertToRadians, styleOptions, toCssSize } from "../../core/utils";
+import { DEGREE_PER_SECOND } from "../../core/constants";
+import { convertToRadians, toCssSize, withDefaults } from "../../core/utils";
 
 interface BaseMarkProps {
   show?: boolean;
@@ -25,13 +24,16 @@ export interface ClockMarkProps {
 }
 
 const DEFAULT_CONFIG = {
+  locale: "en-US",
   number: {
     show: true,
     color: "#313638",
-    fontSize: "1rem",
+    // Scales with the clock: 5.5556% of the space inside the frame is 16px on
+    // the default clock. Browsers without container units ignore it, and use
+    // the font size of the page.
+    fontSize: "max(8px, 5.5556cqw)",
     fontFamily: "inherit",
     fontWeight: "bold",
-    locale: "en-US",
   },
   primaryMark: {
     show: true,
@@ -45,104 +47,124 @@ const DEFAULT_CONFIG = {
   },
 };
 
-const StyledClockMark = styled("div", styleOptions)`
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform-origin: 0 0;
-  border-radius: 16px;
-`;
+// The length of a mark, and its distance from the center relative to its length
+const PRIMARY_MARK = { length: "6%", offset: "690%" };
+const SECONDARY_MARK = { length: "3%", offset: "1470%" };
 
-const StyledClockPrimaryMark = styled(StyledClockMark)<
-  ClockMarkProps["primaryMark"] & { deg: number }
->`
-  background: ${({ color = DEFAULT_CONFIG.primaryMark.color }) => color};
-  width: ${({ width = DEFAULT_CONFIG.primaryMark.width }) => toCssSize(width)};
-  transform: ${(props) => `rotate(${props.deg - 90}deg) translate(-50%, 690%)`};
-  height: 6%;
-`;
-
-const StyledClockSecondaryMark = styled(StyledClockMark)<
-  ClockMarkProps["secondaryMark"] & { deg: number }
->`
-  background: ${({ color = DEFAULT_CONFIG.secondaryMark.color }) => color};
-  width: ${({ width = DEFAULT_CONFIG.secondaryMark.width }) =>
-    toCssSize(width)};
-  transform: ${(props) =>
-    `rotate(${props.deg - 90}deg) translate(-50%, 1470%)`};
-  height: 3%;
-`;
+// The distance of the numbers from the center
+const NUMBER_RADIUS = 37;
 
 /**
- * Without a font size, the numbers scale with the clock: 5.5556% of the space
- * inside the frame is 16px on the default clock. They stop shrinking at 8px.
- * Browsers without container units use the fixed default.
+ * Rounded, because browsers and servers can disagree on the last digits of a
+ * cosine, which breaks hydration.
  */
-function fontSizeStyle({ fontSize }: NumberProps) {
-  if (fontSize !== undefined) {
-    return `font-size: ${toCssSize(fontSize)};`;
-  }
-
-  return `
-    font-size: ${DEFAULT_CONFIG.number.fontSize};
-    font-size: max(8px, 5.5556cqw);
-  `;
+function toPosition(ratio: number): string {
+  return `${Number((50 + NUMBER_RADIUS * ratio).toFixed(4))}%`;
 }
 
-const StyledNumber = styled("span", styleOptions)<
-  ClockMarkProps["number"] & { deg: number }
->`
-  position: absolute;
-  left: ${({ deg }) =>
-    `${50 + 37 * Math.cos(convertToRadians(90 - deg))}%`}; // Not sure why using Math.sin causes hydration error
-  top: ${({ deg }) => `${50 - 37 * Math.cos(convertToRadians(deg))}%`};
-  ${fontSizeStyle}
-  font-weight: ${({ fontWeight = DEFAULT_CONFIG.number.fontWeight }) =>
-    fontWeight};
-  font-family: ${({ fontFamily = DEFAULT_CONFIG.number.fontFamily }) =>
-    fontFamily};
-  color: ${({ color = DEFAULT_CONFIG.number.color }) => color};
-  transform: translate(-50%, -50%);
-`;
+function Mark({
+  deg,
+  length,
+  offset,
+  width,
+  color,
+  ...rest
+}: Omit<BaseMarkProps, "show"> & {
+  deg: number;
+  length: string;
+  offset: string;
+}) {
+  return (
+    <div
+      {...rest}
+      style={{
+        position: "absolute",
+        top: "50%",
+        left: "50%",
+        width: width === undefined ? undefined : toCssSize(width),
+        height: length,
+        background: color,
+        borderRadius: "16px",
+        transformOrigin: "0 0",
+        transform: `rotate(${deg - 90}deg) translate(-50%, ${offset})`,
+      }}
+    />
+  );
+}
+
+function MarkNumber({
+  deg,
+  color,
+  fontSize,
+  fontFamily,
+  fontWeight,
+  ...rest
+}: Omit<NumberProps, "show"> & { deg: number; children: string }) {
+  return (
+    <span
+      {...rest}
+      style={{
+        position: "absolute",
+        left: toPosition(Math.cos(convertToRadians(90 - deg))),
+        top: toPosition(-Math.cos(convertToRadians(deg))),
+        color,
+        fontSize: fontSize === undefined ? undefined : toCssSize(fontSize),
+        fontFamily,
+        fontWeight,
+        transform: "translate(-50%, -50%)",
+      }}
+    />
+  );
+}
 
 const MARKS = Array.from({ length: 60 }, (_, index) => index);
 
 export default function ClockMark(props: ClockMarkProps) {
-  const {
-    number = {},
-    primaryMark = {},
-    secondaryMark = {},
-    locale = DEFAULT_CONFIG.number.locale,
-  } = props;
+  const { locale = DEFAULT_CONFIG.locale } = props;
+  const { show: showNumber, ...number } = withDefaults(
+    props.number,
+    DEFAULT_CONFIG.number,
+  );
+  const { show: showPrimaryMark, ...primaryMark } = withDefaults(
+    props.primaryMark,
+    DEFAULT_CONFIG.primaryMark,
+  );
+  const { show: showSecondaryMark, ...secondaryMark } = withDefaults(
+    props.secondaryMark,
+    DEFAULT_CONFIG.secondaryMark,
+  );
 
   return MARKS.map((val) => {
+    const deg = val * DEGREE_PER_SECOND;
     const isPrimary = val % 5 === 0;
     if (isPrimary) {
       return (
         <Fragment key={val}>
-          {(number.show ?? DEFAULT_CONFIG.number.show) && (
-            <StyledNumber {...number} deg={val * DEGREE_PER_SECOND}>
+          {showNumber && (
+            <MarkNumber {...number} deg={deg}>
               {(val / 5 === 0 ? 12 : val / 5).toLocaleString(locale)}
-            </StyledNumber>
+            </MarkNumber>
           )}
-          {(primaryMark.show ?? DEFAULT_CONFIG.primaryMark.show) && (
-            <StyledClockPrimaryMark
-              deg={val * DEGREE_PER_SECOND}
+          {showPrimaryMark && (
+            <Mark
               data-testid="clock-primary-mark"
               {...primaryMark}
+              {...PRIMARY_MARK}
+              deg={deg}
             />
           )}
         </Fragment>
       );
     }
 
-    if (secondaryMark.show ?? DEFAULT_CONFIG.secondaryMark.show) {
+    if (showSecondaryMark) {
       return (
-        <StyledClockSecondaryMark
+        <Mark
           key={val}
-          deg={val * DEGREE_PER_SECOND}
           data-testid="clock-secondary-mark"
           {...secondaryMark}
+          {...SECONDARY_MARK}
+          deg={deg}
         />
       );
     }

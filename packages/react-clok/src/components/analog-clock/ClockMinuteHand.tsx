@@ -1,5 +1,4 @@
-import styled from "@emotion/styled";
-import { toCssSize } from "../../core/utils";
+import { withDefaults } from "../../core/utils";
 import ClockHand, { ClockHandProps } from "./ClockHand";
 
 const DEFAULT_CONFIG = {
@@ -8,12 +7,6 @@ const DEFAULT_CONFIG = {
   length: "35%",
 };
 
-const StyledClockMinuteHand = styled(ClockHand)<ClockHandProps>`
-  background-color: ${({ color = DEFAULT_CONFIG.color }) => color};
-  height: ${({ width = DEFAULT_CONFIG.width }) => toCssSize(width)};
-  width: ${({ length = DEFAULT_CONFIG.length }) => toCssSize(length)};
-`;
-
 export default function ClockMinuteHand(props: ClockHandProps) {
-  return <StyledClockMinuteHand {...props} />;
+  return <ClockHand {...withDefaults(props, DEFAULT_CONFIG)} />;
 }

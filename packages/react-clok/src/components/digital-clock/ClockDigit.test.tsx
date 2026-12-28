@@ -91,8 +91,8 @@ describe("digital clock digit", () => {
     const digitTop = screen.getByTestId("clock-digit-top");
 
     expect(digitTop.getAttributeNames().sort()).toEqual([
-      "class",
       "data-testid",
+      "style",
     ]);
   });
 });
