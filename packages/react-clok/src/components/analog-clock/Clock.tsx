@@ -1,7 +1,7 @@
 import styled from "@emotion/styled";
 import { forwardRef, HTMLAttributes } from "react";
 import useTime, { TimeOptions } from "../../core/use-time";
-import { isPercentage } from "../../core/utils";
+import { isPercentage, withDefaults } from "../../core/utils";
 import VisuallyHidden from "../../core/VisuallyHidden";
 import ClockCenter, { ClockCenterProps } from "./ClockCenter";
 import ClockFrame, { ClockFrameProps } from "./ClockFrame";
@@ -18,6 +18,8 @@ export interface ClockProps
       "children" | "dangerouslySetInnerHTML"
     > {
   locale?: string;
+  /** The color of every part that doesn't have its own color. */
+  color?: string;
   frame?: ClockFrameProps;
   hourHand?: Omit<ClockHandProps, "deg">;
   minuteHand?: Omit<ClockHandProps, "deg">;
@@ -41,6 +43,7 @@ const Clock = forwardRef<HTMLTimeElement, ClockProps>(function Clock(
     timeZone,
     value,
     locale,
+    color,
     frame,
     hourHand,
     minuteHand,
@@ -64,19 +67,37 @@ const Clock = forwardRef<HTMLTimeElement, ClockProps>(function Clock(
       {time && (
         // The server and the browser can format the same time differently
         <VisuallyHidden suppressHydrationWarning>
-          {time.date.toLocaleTimeString(clockLocale ?? "en-US", { timeZone })}
+          {time.date.toLocaleTimeString(clockLocale ?? "en-US", {
+            timeZone,
+            // Leave out the seconds when their hand is hidden
+            ...(secondHand?.show === false && { timeStyle: "short" }),
+          })}
         </VisuallyHidden>
       )}
-      <ClockFrame {...frame} aria-hidden>
+      <ClockFrame {...withDefaults(frame, { color })} aria-hidden>
         {time && (
           <>
-            <ClockHourHand deg={time.hourDeg} {...hourHand} />
-            <ClockMinuteHand deg={time.minuteDeg} {...minuteHand} />
-            <ClockSecondHand deg={time.secondDeg} {...secondHand} />
+            <ClockHourHand
+              deg={time.hourDeg}
+              {...withDefaults(hourHand, { color })}
+            />
+            <ClockMinuteHand
+              deg={time.minuteDeg}
+              {...withDefaults(minuteHand, { color })}
+            />
+            <ClockSecondHand
+              deg={time.secondDeg}
+              {...withDefaults(secondHand, { color })}
+            />
           </>
         )}
-        <ClockMark {...mark} locale={clockLocale} />
-        <ClockCenter {...center} />
+        <ClockMark
+          number={withDefaults(mark?.number, { color })}
+          primaryMark={withDefaults(mark?.primaryMark, { color })}
+          secondaryMark={withDefaults(mark?.secondaryMark, { color })}
+          locale={clockLocale}
+        />
+        <ClockCenter {...withDefaults(center, { color })} />
       </ClockFrame>
     </Time>
   );

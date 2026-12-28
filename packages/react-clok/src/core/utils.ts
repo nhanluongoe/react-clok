@@ -15,7 +15,20 @@ export function isPercentage(value?: string | number): boolean {
   return typeof value === "string" && value.includes("%");
 }
 
+/** Fills in the props that are missing or undefined. */
+export function withDefaults<T extends object>(
+  props: T | undefined,
+  defaults: Partial<T>,
+): T {
+  const passed = Object.entries(props ?? {}).filter(
+    ([, value]) => value !== undefined,
+  );
+
+  return { ...defaults, ...Object.fromEntries(passed) } as T;
+}
+
 const STYLE_PROPS = new Set([
+  "background",
   "boxShadow",
   "color",
   "deg",

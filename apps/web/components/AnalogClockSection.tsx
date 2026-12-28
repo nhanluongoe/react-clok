@@ -8,25 +8,45 @@ import ColorInput from "./ui/ColorInput";
 import ControlGroup from "./ui/ControlGroup";
 import SliderInput from "./ui/SliderInput";
 import TextInput from "./ui/TextInput";
+import TimeZoneInput from "./ui/TimeZoneInput";
+
+const PART_COLORS = [
+  "frameColor",
+  "hourHandColor",
+  "minuteHandColor",
+  "secondHandColor",
+  "centerPartColor",
+  "primaryMarkColor",
+  "secondaryMarkColor",
+  "markNumberColor",
+] as const;
 
 export default function AnalogClockSection() {
-  const { register, getValues, control } = useForm({
+  const { register, getValues, setValue, control } = useForm({
     defaultValues: {
+      timeZone: "",
+      color: "#313638",
       frameSize: 300,
       frameColor: "#313638",
+      // The color of the page
+      frameBackground: "#f1faff",
       frameWidth: 6,
       frameShadow: true,
       hourHandLength: 24,
       hourHandWidth: 5,
       hourHandColor: "#313638",
+      hourHandShow: true,
       minuteHandLength: 35,
       minuteHandWidth: 5,
       minuteHandColor: "#313638",
+      minuteHandShow: true,
       secondHandLength: 39,
       secondHandWidth: 2,
       secondHandColor: "#8b0000",
+      secondHandShow: true,
       centerPartColor: "#313638",
       centerPartSize: 5,
+      centerPartShow: true,
       primaryMarkWidth: 3,
       primaryMarkColor: "#313638",
       primaryMarkShow: true,
@@ -40,21 +60,28 @@ export default function AnalogClockSection() {
   });
 
   const {
+    timeZone,
+    color,
     frameSize,
     frameColor,
+    frameBackground,
     frameWidth,
     frameShadow,
     hourHandLength,
     hourHandWidth,
     hourHandColor,
+    hourHandShow,
     minuteHandLength,
     minuteHandWidth,
     minuteHandColor,
+    minuteHandShow,
     secondHandLength,
     secondHandWidth,
     secondHandColor,
+    secondHandShow,
     centerPartColor,
     centerPartSize,
+    centerPartShow,
     primaryMarkWidth,
     primaryMarkColor,
     primaryMarkShow,
@@ -75,9 +102,11 @@ export default function AnalogClockSection() {
       title="Analog clock"
       clock={
         <AnalogClock
+          timeZone={timeZone || undefined}
           frame={{
             size: `${frameSize}px`,
             color: frameColor,
+            background: frameBackground,
             width: `${frameWidth}px`,
             boxShadow: frameShadow ? "0 0 10px rgba(0, 0, 0, 0.5)" : "none",
           }}
@@ -85,20 +114,24 @@ export default function AnalogClockSection() {
             length: `${hourHandLength}%`,
             width: `${hourHandWidth}px`,
             color: hourHandColor,
+            show: hourHandShow,
           }}
           minuteHand={{
             length: `${minuteHandLength}%`,
             width: `${minuteHandWidth}px`,
             color: minuteHandColor,
+            show: minuteHandShow,
           }}
           secondHand={{
             length: `${secondHandLength}%`,
             width: `${secondHandWidth}px`,
             color: secondHandColor,
+            show: secondHandShow,
           }}
           center={{
             color: centerPartColor,
             size: `${centerPartSize}%`,
+            show: centerPartShow,
           }}
           mark={{
             primaryMark: {
@@ -118,6 +151,21 @@ export default function AnalogClockSection() {
             },
           }}
         />
+      }
+      options={
+        <>
+          <TimeZoneInput {...register("timeZone")} />
+          <ColorInput
+            label="Color"
+            current={color}
+            {...register("color", {
+              onChange: (event) =>
+                PART_COLORS.forEach((part) =>
+                  setValue(part, event.target.value),
+                ),
+            })}
+          />
+        </>
       }
     >
       <ControlGroup title="Frame">
@@ -142,13 +190,29 @@ export default function AnalogClockSection() {
           current={frameColor}
           {...register("frameColor")}
         />
+        <ColorInput
+          label="Background"
+          current={frameBackground}
+          {...register("frameBackground")}
+        />
         <CheckBoxInput
           label="Shadow"
           defaultChecked={frameShadow}
           {...register("frameShadow")}
         />
       </ControlGroup>
-      <ControlGroup title="Hour hand">
+      <ControlGroup
+        title="Hour hand"
+        toggle={
+          <CheckBoxInput
+            label="Show hour hand"
+            hideLabel
+            defaultChecked={hourHandShow}
+            {...register("hourHandShow")}
+          />
+        }
+        faded={!hourHandShow}
+      >
         <SliderInput
           label="Length"
           min={10}
@@ -171,7 +235,18 @@ export default function AnalogClockSection() {
           {...register("hourHandColor")}
         />
       </ControlGroup>
-      <ControlGroup title="Minute hand">
+      <ControlGroup
+        title="Minute hand"
+        toggle={
+          <CheckBoxInput
+            label="Show minute hand"
+            hideLabel
+            defaultChecked={minuteHandShow}
+            {...register("minuteHandShow")}
+          />
+        }
+        faded={!minuteHandShow}
+      >
         <SliderInput
           label="Length"
           min={10}
@@ -194,7 +269,18 @@ export default function AnalogClockSection() {
           {...register("minuteHandColor")}
         />
       </ControlGroup>
-      <ControlGroup title="Second hand">
+      <ControlGroup
+        title="Second hand"
+        toggle={
+          <CheckBoxInput
+            label="Show second hand"
+            hideLabel
+            defaultChecked={secondHandShow}
+            {...register("secondHandShow")}
+          />
+        }
+        faded={!secondHandShow}
+      >
         <SliderInput
           label="Length"
           min={10}
@@ -217,7 +303,18 @@ export default function AnalogClockSection() {
           {...register("secondHandColor")}
         />
       </ControlGroup>
-      <ControlGroup title="Center">
+      <ControlGroup
+        title="Center"
+        toggle={
+          <CheckBoxInput
+            label="Show center"
+            hideLabel
+            defaultChecked={centerPartShow}
+            {...register("centerPartShow")}
+          />
+        }
+        faded={!centerPartShow}
+      >
         <SliderInput
           label="Size"
           min={1}

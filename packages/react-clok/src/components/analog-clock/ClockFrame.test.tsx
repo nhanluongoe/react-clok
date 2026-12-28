@@ -87,4 +87,13 @@ describe("Clock frame", () => {
 
     expect(container.firstElementChild!.getAttributeNames()).toEqual(["class"]);
   });
+
+  it("should have a background by passing", () => {
+    const { container } = render(<ClockFrame background="white" />);
+
+    expect(container.firstChild).toHaveStyle(
+      "background-color: rgb(255, 255, 255)",
+    );
+    expect(container.firstElementChild!.getAttributeNames()).toEqual(["class"]);
+  });
 });

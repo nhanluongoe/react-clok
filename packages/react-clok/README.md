@@ -30,6 +30,19 @@ const App = () => (
 <DigitalClock timeZone="America/New_York" hour12 />
 ```
 
+### Theme
+
+```tsx
+<AnalogClock
+  color="white"
+  frame={{ background: "#1e293b" }}
+  secondHand={{ color: "tomato" }}
+/>
+<DigitalClock color="tomato" segment={{ size: 40, width: 4 }} />
+```
+
+Use `color="currentColor"` to follow the text color of the page, for example in dark mode.
+
 ### Fixed time
 
 ```tsx
@@ -92,11 +105,26 @@ the current time
       <td>A fixed time to show instead of the current time. With a <code>timeZone</code>, it is also rendered on the server</td>
     </tr>
     <tr>
+      <td>color</td>
+      <td>
+        <pre>
+string
+        </pre>
+      </td>
+      <td>
+        <pre>
+'#313638', and 'darkred' for the second hand
+        </pre>
+      </td>
+      <td>The color of every part that doesn't have its own color, including the second hand</td>
+    </tr>
+    <tr>
       <td>frame</td>
       <td>
         <pre>
 {
   size:  CSSProperties['width']
+  background: CSSProperties['background']
   color: CSSProperties['color']
   width: CSSProperties['width']
   boxShadow: CSSProperties['boxShadow']
@@ -108,6 +136,7 @@ the current time
         <pre>
 {
   size:'300px'   
+  background: none
   color: "#313638"   
   width: 2% of the size, 6px at 300px
   boxShadow: '0 0 15px rgba(0, 0, 0, 0.3)' 
@@ -122,6 +151,7 @@ the current time
       <td>
         <pre>
 {   
+  show: boolean
   length: CSSProperties['width']
   width: CSSProperties['width']
   color: CSSProperties['color']
@@ -132,6 +162,7 @@ the current time
       <td>
         <pre>
 {
+  show: true
   length: '24%'   
   width: '5px'
   color: '#313638'
@@ -145,6 +176,7 @@ the current time
       <td>
         <pre>
 {
+  show: boolean
   length: CSSProperties['width']
   width: CSSProperties['width']
   color: CSSProperties['color']
@@ -155,6 +187,7 @@ the current time
       <td>
         <pre>
 {
+  show: true
   length: '35%'
   width: '5px'
   color: '#313638'
@@ -169,6 +202,7 @@ the current time
       <td>
         <pre>
 {
+  show: boolean
   length: CSSProperties['width']
   width: CSSProperties['width']
   color: CSSProperties['color']
@@ -179,6 +213,7 @@ the current time
       <td>
         <pre>
 {
+  show: true
   length: '39%'
   width: '2px'
   color: 'darkred'
@@ -192,6 +227,7 @@ the current time
       <td>
         <pre>
 {
+  show: boolean
   size: number;
   color: CSSProperties['color']
 }
@@ -201,6 +237,7 @@ the current time
       <td>
         <pre>
 {
+  show: true
   size: '5%'
   color: '#313638'
 }
@@ -319,6 +356,44 @@ false
         </pre>
       </td>
       <td>Show a 12-hour clock with AM or PM</td>
+    </tr>
+    <tr>
+      <td>color</td>
+      <td>
+        <pre>
+string
+        </pre>
+      </td>
+      <td>
+        <pre>
+'#313638'
+        </pre>
+      </td>
+      <td>The color of every part that doesn't have its own color</td>
+    </tr>
+    <tr>
+      <td>segment</td>
+      <td>
+        <pre>
+{
+  size: number
+  color: CSSProperties['color']
+  width: number
+  gap: number
+}
+        </pre>
+      </td>
+      <td>
+        <pre>
+{
+  size: 70
+  color: '#313638'
+  width: 5
+  gap: 10
+}
+        </pre>
+      </td>
+      <td>Shared configuration for the hour, minute and second segments. Each segment can override it</td>
     </tr>
     <tr>
       <td>hourSegment</td>

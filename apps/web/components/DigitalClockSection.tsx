@@ -7,10 +7,22 @@ import CheckBoxInput from "./ui/CheckBoxInput";
 import ColorInput from "./ui/ColorInput";
 import ControlGroup from "./ui/ControlGroup";
 import SliderInput from "./ui/SliderInput";
+import TimeZoneInput from "./ui/TimeZoneInput";
+
+const PART_COLORS = [
+  "hourSegmentColor",
+  "minuteSegmentColor",
+  "secondSegmentColor",
+  "separatorColor",
+  "periodColor",
+] as const;
 
 export default function DigitalClockSection() {
-  const { register, getValues, control } = useForm({
+  const { register, getValues, setValue, control } = useForm({
     defaultValues: {
+      timeZone: "",
+      color: "#313638",
+      hour12: false,
       hourSegmentSize: 70,
       hourSegmentColor: "#313638",
       hourSegmentWidth: 5,
@@ -26,11 +38,18 @@ export default function DigitalClockSection() {
       secondSegmentShow: true,
       separatorSize: 10,
       separatorColor: "#313638",
+      separatorShow: true,
       separatorGap: 10,
+      periodSize: 28,
+      periodColor: "#313638",
+      periodGap: 10,
     },
   });
 
   const {
+    timeZone,
+    color,
+    hour12,
     hourSegmentSize,
     hourSegmentColor,
     hourSegmentWidth,
@@ -47,6 +66,10 @@ export default function DigitalClockSection() {
     separatorSize,
     separatorColor,
     separatorGap,
+    separatorShow,
+    periodSize,
+    periodColor,
+    periodGap,
   } = getValues();
 
   useWatch({ control });
@@ -58,6 +81,8 @@ export default function DigitalClockSection() {
         <div className="max-sm:[zoom:0.5]">
           {" "}
           <DigitalClock
+            timeZone={timeZone || undefined}
+            hour12={hour12}
             hourSegment={{
               size: hourSegmentSize,
               color: hourSegmentColor,
@@ -78,12 +103,38 @@ export default function DigitalClockSection() {
               gap: secondSegmentGap,
             }}
             separator={{
+              show: separatorShow,
               size: separatorSize,
               color: separatorColor,
               gap: separatorGap,
             }}
+            period={{
+              fontSize: `${periodSize}px`,
+              color: periodColor,
+              gap: periodGap,
+            }}
           />
         </div>
+      }
+      options={
+        <>
+          <TimeZoneInput {...register("timeZone")} />
+          <ColorInput
+            label="Color"
+            current={color}
+            {...register("color", {
+              onChange: (event) =>
+                PART_COLORS.forEach((part) =>
+                  setValue(part, event.target.value),
+                ),
+            })}
+          />
+          <CheckBoxInput
+            label="12-hour"
+            defaultChecked={hour12}
+            {...register("hour12")}
+          />
+        </>
       }
     >
       <ControlGroup title="Hours">
@@ -190,7 +241,18 @@ export default function DigitalClockSection() {
           {...register("secondSegmentColor")}
         />
       </ControlGroup>
-      <ControlGroup title="Separator">
+      <ControlGroup
+        title="Separator"
+        toggle={
+          <CheckBoxInput
+            label="Show separator"
+            hideLabel
+            defaultChecked={separatorShow}
+            {...register("separatorShow")}
+          />
+        }
+        faded={!separatorShow}
+      >
         <SliderInput
           label="Size"
           min={5}
@@ -213,6 +275,31 @@ export default function DigitalClockSection() {
           {...register("separatorColor")}
         />
       </ControlGroup>
+      {hour12 && (
+        <ControlGroup title="AM/PM">
+          <SliderInput
+            label="Size"
+            min={12}
+            max={60}
+            unit="px"
+            current={periodSize}
+            {...register("periodSize")}
+          />
+          <SliderInput
+            label="Gap"
+            min={1}
+            max={20}
+            unit="px"
+            current={periodGap}
+            {...register("periodGap")}
+          />
+          <ColorInput
+            label="Color"
+            current={periodColor}
+            {...register("periodColor")}
+          />
+        </ControlGroup>
+      )}
     </ClockSection>
   );
 }

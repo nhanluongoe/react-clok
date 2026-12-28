@@ -144,4 +144,45 @@ describe("clock", () => {
     rerender(<Clock />);
     expect(time).toHaveStyle("width: fit-content");
   });
+
+  it("should use the color for every part", () => {
+    const { container } = render(<Clock color="red" />);
+    const red = "rgb(255, 0, 0)";
+    const frame = container.querySelector("time > div")!;
+    const [hour, minute, second] = frame.querySelectorAll(":scope > div");
+
+    expect(frame).toHaveStyle(`border-color: red`);
+    for (const part of [
+      hour,
+      minute,
+      second,
+      frame.lastElementChild,
+      screen.getAllByTestId("clock-primary-mark")[0],
+      screen.getAllByTestId("clock-secondary-mark")[0],
+    ]) {
+      expect(part).toHaveStyle(`background-color: ${red}`);
+    }
+    expect(screen.getByText("12")).toHaveStyle(`color: ${red}`);
+    expect(screen.getByRole("time")).not.toHaveAttribute("color");
+  });
+
+  it("should prefer the color of a part", () => {
+    render(
+      <Clock
+        color="red"
+        mark={{ number: { color: "blue" }, primaryMark: { color: undefined } }}
+      />,
+    );
+
+    expect(screen.getByText("12")).toHaveStyle("color: rgb(0, 0, 255)");
+    expect(screen.getAllByTestId("clock-primary-mark")[0]).toHaveStyle(
+      "background-color: rgb(255, 0, 0)",
+    );
+  });
+
+  it("should leave the seconds out of the text when their hand is hidden", () => {
+    render(<Clock secondHand={{ show: false }} />);
+
+    expect(screen.getByText(/^3:30\sAM$/)).toBeInTheDocument();
+  });
 });

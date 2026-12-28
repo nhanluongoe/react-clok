@@ -3,6 +3,7 @@ import { CSSProperties } from "react";
 import { styleOptions, toCssSize } from "../../core/utils";
 
 export interface ClockCenterProps {
+  show?: boolean;
   color?: CSSProperties["color"];
   size?: CSSProperties["width"];
 }
@@ -23,6 +24,11 @@ const StyledClockCenter = styled("div", styleOptions)<ClockCenterProps>`
   transform: translate(-50%, -50%);
 `;
 
-export default function ClockCenter(props: ClockCenterProps) {
-  return <StyledClockCenter {...props} />;
+export default function ClockCenter({
+  show = true,
+  ...rest
+}: ClockCenterProps) {
+  if (!show) return null;
+
+  return <StyledClockCenter {...rest} />;
 }
