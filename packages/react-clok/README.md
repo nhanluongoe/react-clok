@@ -81,8 +81,8 @@ const App = () => (
       <td>
         <pre>
 {
-  length: '30%'   
-  width: '10px'
+  length: '24%'   
+  width: '5px'
   color: '#313638'
 }
         </pre>
@@ -104,8 +104,8 @@ const App = () => (
       <td>
         <pre>
 {
-  length: '40%'
-  width: '8px'
+  length: '35%'
+  width: '5px'
   color: '#313638'
 }
         </pre
@@ -128,7 +128,7 @@ const App = () => (
       <td>
         <pre>
 {
-  length: '43%'
+  length: '39%'
   width: '2px'
   color: 'darkred'
 }
@@ -187,17 +187,17 @@ const App = () => (
         <pre>
 {
   primaryMark: {
-  width: '6px'
+  width: '3px'
   color: '#313638'
   show: boolean
   }
   secondaryMark: {
-    width: '3px'
+    width: '2px'
     color: '#313638'
     show: true
   }
   number: {
-    fontSize: '1.5rem'
+    fontSize: '1rem'
     fontFamily: 'inherit';
     fontWeight: 'bold'
     color: '#313638'

@@ -28,19 +28,19 @@ const DEFAULT_CONFIG = {
   number: {
     show: true,
     color: "#313638",
-    fontSize: "1.5rem",
+    fontSize: "1rem",
     fontFamily: "inherit",
     fontWeight: "bold",
     locale: "en-US",
   },
   primaryMark: {
     show: true,
-    width: "6px",
+    width: "3px",
     color: "#313638",
   },
   secondaryMark: {
     show: true,
-    width: "3px",
+    width: "2px",
     color: "#313638",
   },
 };

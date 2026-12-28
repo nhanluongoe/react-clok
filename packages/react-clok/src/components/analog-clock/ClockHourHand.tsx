@@ -4,8 +4,8 @@ import ClockHand, { ClockHandProps } from "./ClockHand";
 
 const DEFAULT_CONFIG = {
   color: "#313638",
-  width: "10px",
-  length: "30%",
+  width: "5px",
+  length: "24%",
 };
 
 const StyledClockHourHand = styled(ClockHand)<ClockHandProps>`

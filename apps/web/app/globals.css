@@ -2,32 +2,93 @@
 @tailwind components;
 @tailwind utilities;
 
-* {
-  color: #313638;
-}
-
-h1 {
-  @apply text-6xl;
-}
-
-h2 {
-  @apply text-5xl;
-}
-
-h3 {
-  @apply text-4xl;
-}
-
-h4 {
-  @apply text-3xl;
-}
-
-h5 {
-  @apply text-2xl;
-}
-
 @layer components {
   .text-link {
-    @apply text-blue-500;
+    @apply underline decoration-line decoration-2 underline-offset-4 transition-colors hover:decoration-accent;
+  }
+
+  /* A thin line with a thumb shaped like the marks on the clock face */
+  .slider {
+    --track: linear-gradient(
+      to right,
+      theme("colors.ink") var(--fill, 0%),
+      theme("colors.line") var(--fill, 0%)
+    );
+    @apply h-6 w-full min-w-0 cursor-pointer appearance-none bg-transparent outline-none;
+  }
+
+  .slider::-webkit-slider-runnable-track {
+    @apply h-0.5 rounded-full;
+    background: var(--track);
+  }
+
+  .slider::-moz-range-track {
+    @apply h-0.5 rounded-full;
+    background: var(--track);
+  }
+
+  .slider::-webkit-slider-thumb {
+    @apply -mt-2 h-[18px] w-1.5 appearance-none rounded-full border-0 bg-ink transition-colors;
+    box-shadow: 0 0 0 3px theme("colors.paper");
+  }
+
+  .slider::-moz-range-thumb {
+    @apply h-[18px] w-1.5 rounded-full border-0 bg-ink transition-colors;
+    box-shadow: 0 0 0 3px theme("colors.paper");
+  }
+
+  .slider:hover::-webkit-slider-thumb,
+  .slider:focus-visible::-webkit-slider-thumb {
+    @apply bg-accent;
+  }
+
+  .slider:hover::-moz-range-thumb,
+  .slider:focus-visible::-moz-range-thumb {
+    @apply bg-accent;
+  }
+
+  .slider:focus-visible::-webkit-slider-thumb {
+    box-shadow:
+      0 0 0 3px theme("colors.paper"),
+      0 0 0 5px theme("colors.accent");
+  }
+
+  .slider:focus-visible::-moz-range-thumb {
+    box-shadow:
+      0 0 0 3px theme("colors.paper"),
+      0 0 0 5px theme("colors.accent");
+  }
+
+  .swatch {
+    @apply size-5 shrink-0 cursor-pointer appearance-none overflow-hidden rounded-full border-0 bg-transparent p-0;
+  }
+
+  .swatch::-webkit-color-swatch-wrapper {
+    @apply p-0;
+  }
+
+  .swatch::-webkit-color-swatch {
+    @apply rounded-full border-0;
+  }
+
+  .swatch::-moz-color-swatch {
+    @apply rounded-full border-0;
+  }
+
+  .switch {
+    @apply relative h-[18px] w-8 shrink-0 cursor-pointer appearance-none rounded-full bg-[#7d8b92] transition-colors checked:bg-ink;
+  }
+
+  .switch::before {
+    @apply absolute left-0.5 top-0.5 size-3.5 rounded-full bg-white transition-transform content-[''];
+  }
+
+  .switch:checked::before {
+    @apply translate-x-3.5;
+  }
+
+  .swatch,
+  .switch {
+    @apply outline-offset-2 outline-accent focus-visible:outline focus-visible:outline-2;
   }
 }

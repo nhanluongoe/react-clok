@@ -2,8 +2,10 @@
 
 import { DigitalClock } from "react-clok";
 import { useForm, useWatch } from "react-hook-form";
+import ClockSection from "./ClockSection";
 import CheckBoxInput from "./ui/CheckBoxInput";
 import ColorInput from "./ui/ColorInput";
+import ControlGroup from "./ui/ControlGroup";
 import SliderInput from "./ui/SliderInput";
 
 export default function DigitalClockSection() {
@@ -50,11 +52,11 @@ export default function DigitalClockSection() {
   useWatch({ control });
 
   return (
-    <div className="my-6">
-      <h2 className="text-center my-6">Digital Clock</h2>
-      {/* Hour segment settings */}
-      <div className="flex flex-col">
-        <div className="mx-auto my-6">
+    <ClockSection
+      title="Digital clock"
+      clock={
+        <div className="max-sm:[zoom:0.5]">
+          {" "}
           <DigitalClock
             hourSegment={{
               size: hourSegmentSize,
@@ -82,92 +84,135 @@ export default function DigitalClockSection() {
             }}
           />
         </div>
-        <div className="flex flex-wrap flex-grow gap-6 justify-center my-6">
-          <div>
-            <h5>Hour segment: </h5>
-            <SliderInput
-              min={30}
-              max={70}
-              label="Size: "
-              {...register("hourSegmentSize")}
-            />
-            <ColorInput label="Color: " {...register("hourSegmentColor")} />
-            <SliderInput
-              min={0}
-              max={10}
-              label="Width: "
-              {...register("hourSegmentWidth")}
-            />
-            <SliderInput
-              min={1}
-              max={20}
-              label="Gap: "
-              {...register("hourSegmentGap")}
-            />
-          </div>
-          <div>
-            <h5>Minute segment: </h5>
-            <SliderInput
-              min={30}
-              max={70}
-              label="Size: "
-              {...register("minuteSegmentSize")}
-            />
-            <ColorInput label="Color: " {...register("minuteSegmentColor")} />
-            <SliderInput
-              min={0}
-              max={10}
-              label="Width: "
-              {...register("minuteSegmentWidth")}
-            />
-            <SliderInput
-              min={1}
-              max={20}
-              label="Gap: "
-              {...register("minuteSegmentGap")}
-            />
-          </div>
-          <div>
-            <h5>Second segment: </h5>
-            <SliderInput
-              min={30}
-              max={70}
-              label="Size: "
-              {...register("secondSegmentSize")}
-            />
-            <ColorInput label="Color: " {...register("secondSegmentColor")} />
-            <SliderInput
-              min={0}
-              max={10}
-              label="Width: "
-              {...register("secondSegmentWidth")}
-            />
-            <SliderInput
-              min={1}
-              max={20}
-              label="Gap: "
-              {...register("secondSegmentGap")}
-            />
-            <CheckBoxInput label="Show: " {...register("secondSegmentShow")} />
-          </div>
-          <div>
-            <h5>Separator: </h5>
-            <SliderInput
-              min={5}
-              max={15}
-              label="Size: "
-              {...register("separatorSize")}
-            />
-            <ColorInput label="Color: " {...register("separatorColor")} />
-            <SliderInput
-              min={1}
-              max={20}
-              label="Gap: "
-              {...register("separatorGap")}
-            />
-          </div>
-        </div>
-      </div>
-    </div>
+      }
+    >
+      <ControlGroup title="Hours">
+        <SliderInput
+          label="Size"
+          min={30}
+          max={70}
+          unit="px"
+          current={hourSegmentSize}
+          {...register("hourSegmentSize")}
+        />
+        <SliderInput
+          label="Width"
+          min={0}
+          max={10}
+          unit="px"
+          current={hourSegmentWidth}
+          {...register("hourSegmentWidth")}
+        />
+        <SliderInput
+          label="Gap"
+          min={1}
+          max={20}
+          unit="px"
+          current={hourSegmentGap}
+          {...register("hourSegmentGap")}
+        />
+        <ColorInput
+          label="Color"
+          current={hourSegmentColor}
+          {...register("hourSegmentColor")}
+        />
+      </ControlGroup>
+      <ControlGroup title="Minutes">
+        <SliderInput
+          label="Size"
+          min={30}
+          max={70}
+          unit="px"
+          current={minuteSegmentSize}
+          {...register("minuteSegmentSize")}
+        />
+        <SliderInput
+          label="Width"
+          min={0}
+          max={10}
+          unit="px"
+          current={minuteSegmentWidth}
+          {...register("minuteSegmentWidth")}
+        />
+        <SliderInput
+          label="Gap"
+          min={1}
+          max={20}
+          unit="px"
+          current={minuteSegmentGap}
+          {...register("minuteSegmentGap")}
+        />
+        <ColorInput
+          label="Color"
+          current={minuteSegmentColor}
+          {...register("minuteSegmentColor")}
+        />
+      </ControlGroup>
+      <ControlGroup
+        title="Seconds"
+        toggle={
+          <CheckBoxInput
+            label="Show seconds"
+            hideLabel
+            defaultChecked={secondSegmentShow}
+            {...register("secondSegmentShow")}
+          />
+        }
+        faded={!secondSegmentShow}
+      >
+        <SliderInput
+          label="Size"
+          min={30}
+          max={70}
+          unit="px"
+          current={secondSegmentSize}
+          {...register("secondSegmentSize")}
+        />
+        <SliderInput
+          label="Width"
+          min={0}
+          max={10}
+          unit="px"
+          current={secondSegmentWidth}
+          {...register("secondSegmentWidth")}
+        />
+        <SliderInput
+          label="Gap"
+          min={1}
+          max={20}
+          unit="px"
+          current={secondSegmentGap}
+          {...register("secondSegmentGap")}
+        />
+        <ColorInput
+          label="Color"
+          current={secondSegmentColor}
+          {...register("secondSegmentColor")}
+        />
+      </ControlGroup>
+      <ControlGroup title="Separator">
+        <SliderInput
+          label="Size"
+          min={5}
+          max={15}
+          unit="px"
+          current={separatorSize}
+          {...register("separatorSize")}
+        />
+        <SliderInput
+          label="Gap"
+          min={1}
+          max={20}
+          unit="px"
+          current={separatorGap}
+          {...register("separatorGap")}
+        />
+        <ColorInput
+          label="Color"
+          current={separatorColor}
+          {...register("separatorColor")}
+        />
+      </ControlGroup>
+    </ClockSection>
   );
 }
