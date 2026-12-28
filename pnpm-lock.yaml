@@ -4,6 +4,8 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+packageExtensionsChecksum: c04828d6c6e079a2b8d15dfb5d0c0aa7
+
 importers:
 
   .:
@@ -25,7 +27,7 @@ importers:
     dependencies:
       next:
         specifier: 16.5.3
-        version: 16.5.3(@types/node@20.11.24)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 16.5.3(@types/node@20.11.24)(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -2810,6 +2812,7 @@ packages:
     peerDependencies:
       '@opentelemetry/api': ^1.1.0
       '@playwright/test': ^1.51.1
+      '@types/react': '*'
       babel-plugin-react-compiler: '*'
       react: ^18.2.0 || 19.0.0-rc-de68d2f4-20241204 || ^19.0.0
       react-dom: ^18.2.0 || 19.0.0-rc-de68d2f4-20241204 || ^19.0.0
@@ -6782,11 +6785,12 @@ snapshots:
 
   natural-compare@1.4.0: {}
 
-  next@16.5.3(@types/node@20.11.24)(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
+  next@16.5.3(@types/node@20.11.24)(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
       '@next/env': 16.5.3
       '@next/safe-image-optimization': 0.0.5
       '@swc/helpers': 0.5.24
+      '@types/react': 19.3.4
       baseline-browser-mapping: 2.11.46
       caniuse-lite: 1.0.30001651
       postcss: 8.5.23
