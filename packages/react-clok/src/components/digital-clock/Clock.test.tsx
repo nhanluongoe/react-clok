@@ -1,3 +1,4 @@
+import { createRef } from "react";
 import { act, render, screen } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -89,5 +90,57 @@ describe("digital clock", () => {
     );
     // The digits only get a border color when they show a number
     expect(html.innerHTML).not.toMatch(/border-\w+-color/);
+  });
+
+  it("should pass other props and the ref to the root element", () => {
+    const ref = createRef<HTMLTimeElement>();
+    render(
+      <DigitalClock
+        ref={ref}
+        id="clock"
+        className="my-clock"
+        style={{ opacity: 0.5 }}
+        aria-label="Local time"
+      />,
+    );
+    const time = screen.getByRole("time");
+
+    expect(ref.current).toBe(time);
+    expect(time).toHaveAttribute("id", "clock");
+    expect(time).toHaveAttribute("aria-label", "Local time");
+    expect(time).toHaveClass("my-clock");
+    expect(time).toHaveStyle("opacity: 0.5");
+  });
+
+  it("should use the time zone", () => {
+    render(
+      <DigitalClock
+        value={Date.UTC(2024, 0, 1, 12, 34, 56)}
+        timeZone="Asia/Tokyo"
+      />,
+    );
+
+    expect(screen.getByText("21:34:56")).toBeInTheDocument();
+    expect(screen.queryByTestId("clock-period")).not.toBeInTheDocument();
+  });
+
+  it.each([
+    [0, "12:00:00 AM"],
+    [9, "09:00:00 AM"],
+    [12, "12:00:00 PM"],
+    [21, "09:00:00 PM"],
+  ])("should show hour %i as %s on a 12-hour clock", (hour, text) => {
+    render(<DigitalClock hour12 value={new Date(2024, 0, 1, hour)} />);
+
+    expect(screen.getByText(text)).toBeInTheDocument();
+    expect(screen.getByTestId("clock-period")).toHaveTextContent(
+      text.slice(-2),
+    );
+  });
+
+  it("should hide the period by passing", () => {
+    render(<DigitalClock hour12 period={{ show: false }} />);
+
+    expect(screen.queryByTestId("clock-period")).not.toBeInTheDocument();
   });
 });

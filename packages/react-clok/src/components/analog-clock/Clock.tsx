@@ -1,5 +1,7 @@
 import styled from "@emotion/styled";
-import useTime from "../../core/use-time";
+import { forwardRef, HTMLAttributes } from "react";
+import useTime, { TimeOptions } from "../../core/use-time";
+import { isPercentage } from "../../core/utils";
 import VisuallyHidden from "../../core/VisuallyHidden";
 import ClockCenter, { ClockCenterProps } from "./ClockCenter";
 import ClockFrame, { ClockFrameProps } from "./ClockFrame";
@@ -9,7 +11,12 @@ import ClockMark, { ClockMarkProps } from "./ClockMark";
 import ClockMinuteHand from "./ClockMinuteHand";
 import ClockSecondHand from "./ClockSecondHand";
 
-interface ClockProps {
+export interface ClockProps
+  extends TimeOptions,
+    Omit<
+      HTMLAttributes<HTMLTimeElement>,
+      "children" | "dangerouslySetInnerHTML"
+    > {
   locale?: string;
   frame?: ClockFrameProps;
   hourHand?: Omit<ClockHandProps, "deg">;
@@ -19,24 +26,45 @@ interface ClockProps {
   mark?: ClockMarkProps & { locale?: string };
 }
 
-const Time = styled.time`
+// A percentage size is relative to this element, so it has to fill its parent
+const Time = styled("time", {
+  shouldForwardProp: (prop) => prop !== "fill",
+})`
   display: block;
   position: relative;
-  width: fit-content;
+  width: ${({ fill }: { fill: boolean }) => (fill ? "auto" : "fit-content")};
   height: 100%;
 `;
 
-export default function Clock(props: ClockProps) {
-  const time = useTime();
-  const { frame, hourHand, minuteHand, secondHand, center, mark, locale } =
-    props;
+const Clock = forwardRef<HTMLTimeElement, ClockProps>(function Clock(
+  {
+    timeZone,
+    value,
+    locale,
+    frame,
+    hourHand,
+    minuteHand,
+    secondHand,
+    center,
+    mark,
+    ...rest
+  },
+  ref,
+) {
+  const time = useTime({ timeZone, value });
   const clockLocale = mark?.locale ?? locale;
 
   return (
-    <Time dateTime={time?.now.toISOString()}>
+    <Time
+      {...rest}
+      ref={ref}
+      dateTime={time?.date.toISOString()}
+      fill={isPercentage(frame?.size)}
+    >
       {time && (
-        <VisuallyHidden>
-          {time.now.toLocaleTimeString(clockLocale ?? "en-US")}
+        // The server and the browser can format the same time differently
+        <VisuallyHidden suppressHydrationWarning>
+          {time.date.toLocaleTimeString(clockLocale ?? "en-US", { timeZone })}
         </VisuallyHidden>
       )}
       <ClockFrame {...frame} aria-hidden>
@@ -52,4 +80,6 @@ export default function Clock(props: ClockProps) {
       </ClockFrame>
     </Time>
   );
-}
+});
+
+export default Clock;

@@ -1,6 +1,6 @@
 import styled from "@emotion/styled";
 import { CSSProperties, ReactNode } from "react";
-import { styleOptions, toCssSize } from "../../core/utils";
+import { isPercentage, styleOptions, toCssSize } from "../../core/utils";
 
 export interface ClockFrameProps {
   children?: ReactNode;
@@ -39,6 +39,13 @@ function borderStyle({
   `;
 }
 
+/** A percentage height needs a parent with a height, so follow the width. */
+function heightStyle({ size = DEFAULT_CONFIG.size }: ClockFrameProps) {
+  return isPercentage(size)
+    ? "aspect-ratio: 1;"
+    : `height: ${toCssSize(size)};`;
+}
+
 // The frame is a container so that the numbers can scale with its size
 const StyledClockFrame = styled("div", styleOptions)<ClockFrameProps>`
   position: relative;
@@ -47,7 +54,7 @@ const StyledClockFrame = styled("div", styleOptions)<ClockFrameProps>`
   border-radius: 9999px;
   ${borderStyle}
   width: ${({ size = DEFAULT_CONFIG.size }) => toCssSize(size)};
-  height: ${({ size = DEFAULT_CONFIG.size }) => toCssSize(size)};
+  ${heightStyle}
   box-shadow: ${({ boxShadow = DEFAULT_CONFIG.boxShadow }) => boxShadow};
 `;
 
