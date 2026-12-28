@@ -50,6 +50,16 @@ describe("clock", () => {
     expect(document.querySelectorAll("style")).toHaveLength(styleCount);
   });
 
+  it("should have the default size for each hand", () => {
+    const { container } = render(<Clock />);
+    const [hour, minute, second] =
+      container.querySelectorAll("time > div > div");
+
+    expect(hour).toHaveStyle({ width: "24%", height: "5px" });
+    expect(minute).toHaveStyle({ width: "35%", height: "5px" });
+    expect(second).toHaveStyle({ width: "39%", height: "2px" });
+  });
+
   it("should use the locale for the numbers", () => {
     render(<Clock locale="ar-EG" />);
 

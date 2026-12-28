@@ -77,11 +77,11 @@ describe("clock mark", () => {
     expect(marks[0]).toHaveStyle("background-color: rgb(255, 0, 0)");
   });
 
-  it("should have primary mark with 6px width by default", () => {
+  it("should have primary mark with 3px width by default", () => {
     render(<ClockMark />);
     const marks = screen.queryAllByTestId("clock-primary-mark");
 
-    expect(marks[0]).toHaveStyle("width: 6px");
+    expect(marks[0]).toHaveStyle("width: 3px");
   });
 
   it("should have primary mark with 8px width by passing", () => {
@@ -101,6 +101,19 @@ describe("clock mark", () => {
     render(<ClockMark />);
 
     expect(screen.queryAllByTestId("clock-secondary-mark")).toHaveLength(48);
+  });
+
+  it("should have secondary mark with 2px width by default", () => {
+    render(<ClockMark />);
+    const marks = screen.queryAllByTestId("clock-secondary-mark");
+
+    expect(marks[0]).toHaveStyle("width: 2px");
+  });
+
+  it("should have number with 1rem font size by default", () => {
+    const { container } = render(<ClockMark />);
+
+    expect(container.querySelector("span")).toHaveStyle("font-size: 1rem");
   });
 
   it("should keep secondary mark shown when only its color is passed", () => {

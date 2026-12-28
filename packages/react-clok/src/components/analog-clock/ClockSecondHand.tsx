@@ -5,7 +5,7 @@ import ClockHand, { ClockHandProps } from "./ClockHand";
 const DEFAULT_CONFIG = {
   color: "darkred",
   width: "2px",
-  length: "43%",
+  length: "39%",
 };
 
 const StyledClockSecondHand = styled(ClockHand)<ClockHandProps>`

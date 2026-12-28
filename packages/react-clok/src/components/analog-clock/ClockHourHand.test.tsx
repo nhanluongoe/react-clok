@@ -19,11 +19,11 @@ describe("clock hour hand", () => {
     expect(hourHand).toHaveStyle("background-color: rgb(255, 0, 0)");
   });
 
-  it("should have a width of 10px by default", () => {
+  it("should have a width of 5px by default", () => {
     const { container } = render(<ClockHourHand deg={1} />);
     const hourHand = container.querySelector("div");
 
-    expect(hourHand).toHaveStyle("height: 10px");
+    expect(hourHand).toHaveStyle("height: 5px");
   });
 
   it("should have a width of 20px by passing", () => {
@@ -33,11 +33,11 @@ describe("clock hour hand", () => {
     expect(hourHand).toHaveStyle("height: 20px");
   });
 
-  it("should have a length of 30% of the frame size by default", () => {
+  it("should have a length of 24% of the frame size by default", () => {
     const { container } = render(<ClockHourHand deg={1} />);
     const hourHand = container.querySelector("div");
 
-    expect(hourHand).toHaveStyle("width: 30%");
+    expect(hourHand).toHaveStyle("width: 24%");
   });
 
   it("should have a length of 50% of the frame size by passing", () => {
